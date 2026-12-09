@@ -1,11 +1,11 @@
 import ExerciseRegistryForm from '@/components/forms/fitness/exercise-registry.form';
 import { Button } from '@/components/ui/button';
-import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import type { CatalogMuscleGroup } from '@/types/application/fitness/catalog';
 import { lang } from '@erag/lang-sync-inertia/react';
+import { Head } from '@inertiajs/react';
 import { Modal } from '@inertiaui/modal-react';
 import { XIcon } from 'lucide-react';
-import { Fragment } from 'react/jsx-runtime';
 
 type CloseActionType = {
     close: () => void;
@@ -19,28 +19,30 @@ export default function CreateExercise({ muscleGroups }: Readonly<Props>) {
     const { __ } = lang();
 
     return (
-        <Modal maxWidth="2xl">
-            {({ close }: Readonly<CloseActionType>) => (
-                <Fragment>
-                    <CardHeader className="flex items-start justify-between gap-2 border-b">
-                        <div className="flex min-w-0 flex-col gap-1">
-                            <CardTitle>{__('exercise_pages.form.title')}</CardTitle>
-                            <CardDescription>{__('exercise_pages.form.description')}</CardDescription>
-                        </div>
-                        <Button
-                            onClick={close}
-                            variant="secondary"
-                            size="icon"
-                            aria-label={__('exercise_pages.form.cancel_action')}
-                        >
-                            <XIcon aria-hidden />
-                        </Button>
-                    </CardHeader>
-                    <CardContent>
-                        <ExerciseRegistryForm muscleGroups={muscleGroups} closeAction={close} />
-                    </CardContent>
-                </Fragment>
-            )}
-        </Modal>
+        <>
+            <Head title={__('exercise_pages.form.title')}>
+                <meta name="description" content={__('exercise_pages.form.description')} />
+            </Head>
+
+            <Modal
+                title={__('exercise_pages.form.title')}
+                description={__('exercise_pages.form.description')}
+                scroll="inside"
+            >
+                {({ close }: Readonly<CloseActionType>) => (
+                    <Card>
+                        <CardContent>
+                            <ExerciseRegistryForm muscleGroups={muscleGroups} closeAction={close} />
+                        </CardContent>
+                        <CardFooter>
+                            <Button onClick={close} variant="secondary">
+                                <XIcon aria-hidden data-icon="inline-start" />
+                                {__('exercise_pages.form.cancel_action')}
+                            </Button>
+                        </CardFooter>
+                    </Card>
+                )}
+            </Modal>
+        </>
     );
 }

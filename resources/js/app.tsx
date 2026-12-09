@@ -18,7 +18,7 @@ configureEcho({ broadcaster: 'reverb' });
 // Modal configuration
 putConfig({
     modal: {
-        maxWidth: 'full',
+        maxWidth: '2xl',
     },
 });
 
