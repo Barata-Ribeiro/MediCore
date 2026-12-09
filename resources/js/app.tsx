@@ -6,15 +6,21 @@ import AuthLayout from '@/layouts/auth-layout';
 import ExamsLayout from '@/layouts/exams/layout';
 import FitnessLayout from '@/layouts/fitness/layout';
 import SettingsLayout from '@/layouts/settings/layout';
-import { cn } from '@/lib/utils';
 import { createInertiaApp } from '@inertiajs/react';
 import { echo } from '@inertiajs/react/echo';
-import { ModalStackProvider, putConfig } from '@inertiaui/modal-react';
+import { putConfig, withModal } from '@inertiaui/modal-react';
 import { configureEcho } from '@laravel/echo-react';
+
+const appName = import.meta.env['VITE_APP_NAME'] ?? 'Laravel';
 
 configureEcho({ broadcaster: 'reverb' });
 
-const appName = import.meta.env['VITE_APP_NAME'] ?? 'Laravel';
+// Modal configuration
+putConfig({
+    modal: {
+        maxWidth: 'full',
+    },
+});
 
 void createInertiaApp({
     strictMode: true,
@@ -38,11 +44,11 @@ void createInertiaApp({
         }
     },
     withApp(app) {
-        return (
+        return withModal(
             <TooltipProvider delay={0}>
-                <ModalStackProvider>{app}</ModalStackProvider>
+                {app}
                 <Toaster duration={8000} position="top-right" richColors closeButton />
-            </TooltipProvider>
+            </TooltipProvider>,
         );
     },
     progress: { color: '#4B5563' },
@@ -56,28 +62,3 @@ void createInertiaApp({
 
 // This will set light / dark mode on load...
 initializeTheme();
-
-// Modal configuration
-putConfig({
-    type: 'modal',
-    navigate: false,
-    useNativeDialog: true,
-    modal: {
-        closeButton: false,
-        closeExplicitly: true,
-        closeOnClickOutside: true,
-        maxWidth: 'full',
-        paddingClasses: 'py-(--card-spacing)',
-        panelClasses: cn`group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-[min(var(--radius-4xl),24px)] bg-card text-sm text-card-foreground shadow-sm ring-1 ring-foreground/5 [--card-spacing:--spacing(5)] has-[>img:first-child]:pt-0 dark:ring-foreground/10 *:[img:first-child]:rounded-t-[min(var(--radius-4xl),24px)] *:[img:last-child]:rounded-b-[min(var(--radius-4xl),24px)]`,
-        position: 'center',
-    },
-    slideover: {
-        closeButton: true,
-        closeExplicitly: true,
-        closeOnClickOutside: true,
-        maxWidth: 'md',
-        paddingClasses: 'p-4 sm:p-6',
-        panelClasses: cn('min-h-screen rounded-none bg-background'),
-        position: 'right',
-    },
-});
