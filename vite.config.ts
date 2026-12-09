@@ -96,7 +96,7 @@ export default defineConfig({
             'prefer-template': 'error',
             'object-shorthand': 'error',
             curly: ['error', 'multi-or-nest'],
-            'no-duplicate-imports': 'error',
+            'no-duplicate-imports': ['error', { allowSeparateTypeImports: true }],
         },
         options: { denyWarnings: true, typeAware: true },
         ignorePatterns: IGNORE_PATTERNS,
