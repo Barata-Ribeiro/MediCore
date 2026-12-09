@@ -1,5 +1,4 @@
 import { createAppColumnHelper } from '@/hooks/table';
-import ActionConfirmationDialog from '@/components/common/action-confirmation-dialog';
 import DataTableColumnHeader from '@/components/table/data-table-column-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -14,10 +13,10 @@ import {
 import { destroy, edit } from '@/routes/exercises';
 import type { CatalogExercise } from '@/types/application/fitness/catalog';
 import { lang } from '@erag/lang-sync-inertia/react';
-import { ModalLink } from '@inertiaui/modal-react';
+import { router } from '@inertiajs/react';
+import { confirm, ModalLink } from '@inertiaui/modal-react';
 import type { Column, ColumnDef } from '@/types/data-table';
 import { CalendarIcon, DeleteIcon, EditIcon, EllipsisIcon, ExternalLinkIcon } from 'lucide-react';
-import { Fragment, useState } from 'react';
 
 function TableColumnHeader({ column, title }: Readonly<{ column: Column<CatalogExercise, unknown>; title: string }>) {
     return <DataTableColumnHeader column={column} title={title} />;
@@ -25,54 +24,56 @@ function TableColumnHeader({ column, title }: Readonly<{ column: Column<CatalogE
 
 function ActionsCell({ exercise }: Readonly<{ exercise: CatalogExercise }>) {
     const { __ } = lang();
-    const [open, setOpen] = useState(false);
+
+    const deleteRecord = async () => {
+        const confirmed = await confirm({
+            title: __('exercise_pages.index.table.delete_dialog.title'),
+            description: __('exercise_pages.index.table.delete_dialog.description'),
+            confirmText: __('exercise_pages.index.table.menu.delete'),
+            cancelText: __('main.actions.cancel'),
+            variant: 'destructive',
+        });
+
+        if (confirmed) {
+            router.delete(destroy(exercise.id).url);
+        }
+    };
 
     return (
-        <Fragment>
-            <DropdownMenu modal={false}>
-                <DropdownMenuTrigger
-                    render={
-                        <Button
-                            aria-label={__('exercise_pages.index.table.menu.open_label')}
-                            variant="ghost"
-                            className="flex size-8 p-0 aria-expanded:bg-muted"
-                        >
-                            <EllipsisIcon aria-hidden size={16} />
-                        </Button>
-                    }
-                />
-                <DropdownMenuContent align="end" className="w-40">
-                    <DropdownMenuGroup>
-                        <DropdownMenuLabel>{__('exercise_pages.index.table.menu.actions')}</DropdownMenuLabel>
-                        <DropdownMenuItem
-                            nativeButton
-                            render={
-                                <ModalLink
-                                    className="block w-full"
-                                    href={edit(exercise.id).url}
-                                    method={edit(exercise.id).method}
-                                    as="button"
-                                >
-                                    <EditIcon aria-hidden size={14} /> {__('exercise_pages.index.table.menu.edit')}
-                                </ModalLink>
-                            }
-                        />
-                        <DropdownMenuItem variant="destructive" onSelect={() => setOpen(true)}>
-                            <DeleteIcon aria-hidden size={14} /> {__('exercise_pages.index.table.menu.delete')}
-                        </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                </DropdownMenuContent>
-            </DropdownMenu>
-
-            <ActionConfirmationDialog
-                title={__('exercise_pages.index.table.delete_dialog.title')}
-                description={__('exercise_pages.index.table.delete_dialog.description')}
-                open={open}
-                setOpen={setOpen}
-                method="delete"
-                route={destroy(exercise.id)}
+        <DropdownMenu modal={false}>
+            <DropdownMenuTrigger
+                render={
+                    <Button
+                        aria-label={__('exercise_pages.index.table.menu.open_label')}
+                        variant="ghost"
+                        className="flex size-8 p-0 aria-expanded:bg-muted"
+                    >
+                        <EllipsisIcon aria-hidden size={16} />
+                    </Button>
+                }
             />
-        </Fragment>
+            <DropdownMenuContent align="end" className="w-40">
+                <DropdownMenuGroup>
+                    <DropdownMenuLabel>{__('exercise_pages.index.table.menu.actions')}</DropdownMenuLabel>
+                    <DropdownMenuItem
+                        nativeButton
+                        render={
+                            <ModalLink
+                                className="block w-full"
+                                href={edit(exercise.id).url}
+                                method={edit(exercise.id).method}
+                                as="button"
+                            >
+                                <EditIcon aria-hidden size={14} /> {__('exercise_pages.index.table.menu.edit')}
+                            </ModalLink>
+                        }
+                    />
+                    <DropdownMenuItem variant="destructive" onClick={deleteRecord}>
+                        <DeleteIcon aria-hidden size={14} /> {__('exercise_pages.index.table.menu.delete')}
+                    </DropdownMenuItem>
+                </DropdownMenuGroup>
+            </DropdownMenuContent>
+        </DropdownMenu>
     );
 }
 

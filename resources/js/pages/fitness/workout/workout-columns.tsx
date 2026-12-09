@@ -1,5 +1,4 @@
 import { createAppColumnHelper } from '@/hooks/table';
-import ActionConfirmationDialog from '@/components/common/action-confirmation-dialog';
 import DataTableColumnHeader from '@/components/table/data-table-column-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -13,51 +12,52 @@ import {
 import { destroy, edit, show } from '@/routes/workouts';
 import type { WorkoutSummary } from '@/types/application/fitness/workout';
 import { lang } from '@erag/lang-sync-inertia/react';
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
+import { confirm } from '@inertiaui/modal-react';
 import type { ColumnDef } from '@/types/data-table';
 import { EllipsisIcon, EyeIcon, PencilIcon, Trash2Icon } from 'lucide-react';
-import { useState } from 'react';
 
 function ActionsCell({ workout }: Readonly<{ workout: WorkoutSummary }>) {
     const { __ } = lang();
-    const [open, setOpen] = useState(false);
+
+    const deleteRecord = async () => {
+        const confirmed = await confirm({
+            title: __('workout_pages.index.delete_title'),
+            description: __('workout_pages.index.delete_description'),
+            confirmText: __('workout_pages.index.actions.delete'),
+            cancelText: __('workout_pages.shared.cancel'),
+            variant: 'destructive',
+        });
+
+        if (confirmed) {
+            router.delete(destroy(workout.id).url);
+        }
+    };
 
     return (
-        <>
-            <DropdownMenu>
-                <DropdownMenuTrigger
-                    render={<Button variant="ghost" size="icon" aria-label={__('workout_pages.index.table.actions')} />}
-                >
-                    <EllipsisIcon />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                    <DropdownMenuGroup>
-                        <DropdownMenuItem render={<Link href={show(workout.id)} />}>
-                            <EyeIcon />
-                            {__('workout_pages.index.actions.view')}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem render={<Link href={edit(workout.id)} />}>
-                            <PencilIcon />
-                            {__('workout_pages.index.actions.edit')}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem variant="destructive" onClick={() => setOpen(true)}>
-                            <Trash2Icon />
-                            {__('workout_pages.index.actions.delete')}
-                        </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                </DropdownMenuContent>
-            </DropdownMenu>
-            <ActionConfirmationDialog
-                open={open}
-                setOpen={setOpen}
-                method="delete"
-                route={destroy(workout.id)}
-                title={__('workout_pages.index.delete_title')}
-                description={__('workout_pages.index.delete_description')}
-                cancelLabel={__('workout_pages.shared.cancel')}
-                confirmLabel={__('workout_pages.index.actions.delete')}
-            />
-        </>
+        <DropdownMenu>
+            <DropdownMenuTrigger
+                render={<Button variant="ghost" size="icon" aria-label={__('workout_pages.index.table.actions')} />}
+            >
+                <EllipsisIcon />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+                <DropdownMenuGroup>
+                    <DropdownMenuItem render={<Link href={show(workout.id)} />}>
+                        <EyeIcon />
+                        {__('workout_pages.index.actions.view')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem render={<Link href={edit(workout.id)} />}>
+                        <PencilIcon />
+                        {__('workout_pages.index.actions.edit')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem variant="destructive" onClick={deleteRecord}>
+                        <Trash2Icon />
+                        {__('workout_pages.index.actions.delete')}
+                    </DropdownMenuItem>
+                </DropdownMenuGroup>
+            </DropdownMenuContent>
+        </DropdownMenu>
     );
 }
 

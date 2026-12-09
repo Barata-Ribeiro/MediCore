@@ -49,7 +49,7 @@ function getBMICategory(bmi: number): { label: string; style: string; percentage
         case bmi <= 18.4:
             return {
                 label: 'underweight',
-                style: cn('bg-destructive text-destructive-foreground'),
+                style: cn('text-destructive-foreground bg-destructive'),
                 percentage: getBMIProgressPercentage(bmi),
             };
         case bmi >= 18.5 && bmi <= 24.9:
@@ -67,19 +67,19 @@ function getBMICategory(bmi: number): { label: string; style: string; percentage
         case bmi >= 30 && bmi <= 34.9:
             return {
                 label: 'obesity_class_1',
-                style: cn('bg-destructive text-destructive-foreground'),
+                style: cn('text-destructive-foreground bg-destructive'),
                 percentage: getBMIProgressPercentage(bmi),
             };
         case bmi >= 35 && bmi <= 39.9:
             return {
                 label: 'obesity_class_2',
-                style: cn('bg-destructive text-destructive-foreground'),
+                style: cn('text-destructive-foreground bg-destructive'),
                 percentage: getBMIProgressPercentage(bmi),
             };
         default:
             return {
                 label: 'obesity_class_3',
-                style: cn('bg-destructive text-destructive-foreground'),
+                style: cn('text-destructive-foreground bg-destructive'),
                 percentage: getBMIProgressPercentage(bmi),
             };
     }

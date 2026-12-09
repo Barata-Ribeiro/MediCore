@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 return [
+    'actions' => [
+        'cancel' => 'Cancelar',
+    ],
     'welcome' => [
         'head_title' => 'Início',
         'navigation' => 'Acesso à conta',

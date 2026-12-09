@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "79bf2299ddf6967784e3efe3ab981833",
+    "content-hash": "b540bbd7d6e73dbb2ace2fc2633f2203",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -1652,32 +1652,32 @@
         },
         {
             "name": "inertiaui/modal",
-            "version": "3.2.0",
+            "version": "4.0.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/inertiaui/modal.git",
-                "reference": "6dabc644e5448da1cb7a42d44831a9e0d16559a1"
+                "reference": "70391a31a511ca6a95157721dfaab378d82dd52b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/inertiaui/modal/zipball/6dabc644e5448da1cb7a42d44831a9e0d16559a1",
-                "reference": "6dabc644e5448da1cb7a42d44831a9e0d16559a1",
+                "url": "https://api.github.com/repos/inertiaui/modal/zipball/70391a31a511ca6a95157721dfaab378d82dd52b",
+                "reference": "70391a31a511ca6a95157721dfaab378d82dd52b",
                 "shasum": ""
             },
             "require": {
                 "illuminate/contracts": "^12.0||^13.0",
-                "inertiajs/inertia-laravel": "^3.0",
-                "php": "^8.2"
+                "inertiajs/inertia-laravel": "^3.8",
+                "php": "^8.3"
             },
             "conflict": {
                 "friendsofphp/php-cs-fixer": "<3.74.0"
             },
             "require-dev": {
+                "friendsofphp/php-cs-fixer": "^3.95",
                 "larastan/larastan": "^3.9",
-                "laravel/dusk": "^8.3",
                 "laravel/pint": "^1.14",
                 "orchestra/testbench": "^10.0||^11.0",
-                "rector/rector": "^1.0.3||^2.3"
+                "rector/rector": "^2.9"
             },
             "type": "library",
             "extra": {
@@ -1688,11 +1688,8 @@
                 }
             },
             "autoload": {
-                "files": [
-                    "src/helpers.php"
-                ],
                 "psr-4": {
-                    "InertiaUI\\Modal\\": "src/"
+                    "InertiaUI\\Modal\\": "php/"
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
@@ -1703,7 +1700,7 @@
             "homepage": "https://github.com/inertiaui/modal",
             "support": {
                 "issues": "https://github.com/inertiaui/modal/issues",
-                "source": "https://github.com/inertiaui/modal/tree/3.2.0"
+                "source": "https://github.com/inertiaui/modal/tree/4.0.3"
             },
             "funding": [
                 {
@@ -1711,8 +1708,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-21T16:06:46+00:00",
-            "published-time": "2026-11-21T16:06:53+00:00"
+            "time": "2026-12-08T22:36:27+00:00",
+            "published-time": "2026-12-08T22:36:33+00:00"
         },
         {
             "name": "laravel/fortify",

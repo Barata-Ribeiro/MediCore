@@ -9,42 +9,34 @@ import { store, update } from '@/routes/exercises';
 import { create as createMuscleGroup } from '@/routes/muscle-groups';
 import type { CatalogExercise, CatalogMuscleGroup } from '@/types/application/fitness/catalog';
 import { lang } from '@erag/lang-sync-inertia/react';
-import { router, useHttp, usePage } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import { ModalLink, useModal } from '@inertiaui/modal-react';
 import { PlusIcon } from 'lucide-react';
 import { Activity, type SubmitEvent, useState } from 'react';
-import { toast } from 'sonner';
 
-type Props = { exercise?: CatalogExercise | null; muscleGroups: CatalogMuscleGroup[]; closeAction: () => void };
+type Props = { exercise?: CatalogExercise | null; muscleGroups: CatalogMuscleGroup[] };
 type ExerciseData = { name: string; description: string; video_url: string; muscle_group_ids: number[] };
 
-export default function ExerciseRegistryForm({ exercise, muscleGroups, closeAction }: Readonly<Props>) {
+export default function ExerciseRegistryForm({ exercise, muscleGroups }: Readonly<Props>) {
     const { __ } = lang();
     const modal = useModal();
-    const page = usePage();
     const [groups, setGroups] = useState(muscleGroups);
 
-    const form = useHttp<ExerciseData, { exercise: CatalogExercise; message: string }>({
+    const form = useForm<ExerciseData>({
         name: exercise?.name ?? '',
         description: exercise?.description ?? '',
         video_url: exercise?.video_url ?? '',
         muscle_group_ids: exercise?.muscle_groups.map((group) => group.id) ?? [],
     });
 
-    const submit = async (event: SubmitEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        try {
-            const response = await form.submit(exercise ? update(exercise.id) : store());
-            modal?.emit('saved', response.exercise);
-            toast.success(response.message);
-            closeAction();
+    const errors: Record<string, string | undefined> = form.errors;
+    const groupError =
+        form.errors.muscle_group_ids ??
+        Object.entries(errors).find(([field]) => field.startsWith('muscle_group_ids.'))?.[1];
 
-            if (page.component === 'fitness/exercise/index') {
-                router.reload({ only: ['exercises'] });
-            }
-        } catch {
-            toast.error(__('exercise_pages.form.save_failed'));
-        }
+    const submit = (event: SubmitEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        form.submit(exercise ? update(exercise.id) : store());
     };
 
     return (
@@ -86,18 +78,23 @@ export default function ExerciseRegistryForm({ exercise, muscleGroups, closeActi
                             </Field>
                         ))}
                     </FieldGroup>
-                    <InputError message={form.errors.muscle_group_ids} />
+                    <InputError message={groupError} />
 
                     <Button
                         type="button"
                         variant="outline"
                         className="w-fit"
                         render={
-                            <ModalLink
+                            <ModalLink<CatalogMuscleGroup>
                                 href={createMuscleGroup().url}
-                                onSaved={(group: CatalogMuscleGroup) => {
-                                    setGroups((current) => [...current, group]);
-                                    form.setData('muscle_group_ids', [...form.data.muscle_group_ids, group.id]);
+                                onClose={({ result }) => {
+                                    if (result) {
+                                        setGroups((current) => [...current, result]);
+                                        form.setData((data) => ({
+                                            ...data,
+                                            muscle_group_ids: [...data.muscle_group_ids, result.id],
+                                        }));
+                                    }
                                 }}
                                 as="button"
                             >
@@ -131,8 +128,10 @@ export default function ExerciseRegistryForm({ exercise, muscleGroups, closeActi
                     <InputError message={form.errors.video_url} />
                 </Field>
 
+                <InputError message={errors['form']} role="alert" />
+
                 <div className="flex justify-end gap-2">
-                    <Button type="button" variant="outline" onClick={closeAction}>
+                    <Button type="button" variant="outline" onClick={() => void modal?.close()}>
                         {__('exercise_pages.form.cancel_action')}
                     </Button>
                     <Button data-test="save-exercise" type="submit" disabled={form.processing}>

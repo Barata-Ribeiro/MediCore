@@ -36,12 +36,13 @@ minimumReleaseAgeExclude:
     - '@voidzero-dev/vite-plus-win32-arm64-msvc@1.10.0'
     - '@voidzero-dev/vite-plus-win32-x64-msvc@1.10.0'
     - vite-plus@1.10.0
+    - '@inertiaui/modal-react@4.0.3'
 permissions:
-  '@tanstack/react-hotkeys':
-    skills: true
-  '@tanstack/react-table':
-    skills: [getting-started, migrate-v8-to-v9, table-state]
+    '@tanstack/react-hotkeys':
+        skills: true
+    '@tanstack/react-table':
+        skills: [getting-started, migrate-v8-to-v9, table-state]
 skills:
-  dirs:
-    - .agents/skills
-    - .github/skills
+    dirs:
+        - .agents/skills
+        - .github/skills

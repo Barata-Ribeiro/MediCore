@@ -1,6 +1,5 @@
 import { DateCell } from '@/components/table/cell-components';
 import { createAppColumnHelper } from '@/hooks/table';
-import ActionConfirmationDialog from '@/components/common/action-confirmation-dialog';
 import DropdownMenuCopyButton from '@/components/common/dropdown-menu-copy-button';
 import DataTableColumnHeader from '@/components/table/data-table-column-header';
 import { Button } from '@/components/ui/button';
@@ -16,11 +15,11 @@ import {
 import { destroy, edit } from '@/routes/complete-blood-count';
 import type { CompleteBloodCount } from '@/types/application/exams/complete-blood-count';
 import { lang } from '@erag/lang-sync-inertia/react';
-import { Link } from '@inertiajs/react';
+import { Link, router } from '@inertiajs/react';
+import { confirm } from '@inertiaui/modal-react';
 import type { Column, ColumnDef } from '@/types/data-table';
 import { format } from 'date-fns';
 import { CalendarIcon, DeleteIcon, EditIcon, EllipsisIcon } from 'lucide-react';
-import { Fragment, useState } from 'react';
 
 function TableColumnHeader({
     column,
@@ -31,7 +30,20 @@ function TableColumnHeader({
 
 function ActionsCell({ completeBloodCount }: Readonly<{ completeBloodCount: CompleteBloodCount }>) {
     const { __, trans } = lang();
-    const [open, setOpen] = useState(false);
+
+    const deleteRecord = async () => {
+        const confirmed = await confirm({
+            title: __('complete_blood_count_pages.index.table.delete_dialog.title'),
+            description: __('complete_blood_count_pages.index.table.delete_dialog.description'),
+            confirmText: __('complete_blood_count_pages.index.table.menu.delete'),
+            cancelText: __('main.actions.cancel'),
+            variant: 'destructive',
+        });
+
+        if (confirmed) {
+            router.delete(destroy(completeBloodCount.id).url);
+        }
+    };
 
     const valuesToCopy = trans('complete_blood_count_pages.index.table.copy_values_content', {
         report_date: format(completeBloodCount.report_date, 'PPP'),
@@ -57,59 +69,45 @@ function ActionsCell({ completeBloodCount }: Readonly<{ completeBloodCount: Comp
     });
 
     return (
-        <Fragment>
-            <DropdownMenu modal={false}>
-                <DropdownMenuTrigger
-                    render={
-                        <Button
-                            aria-label={__('complete_blood_count_pages.index.table.menu.open_label')}
-                            variant="ghost"
-                            className="flex size-8 p-0 aria-expanded:bg-muted"
-                        >
-                            <EllipsisIcon aria-hidden size={16} />
-                        </Button>
-                    }
-                />
-                <DropdownMenuContent align="end" className="w-40">
-                    <DropdownMenuGroup>
-                        <DropdownMenuLabel>
-                            {__('complete_blood_count_pages.index.table.menu.copy_fields')}
-                        </DropdownMenuLabel>
-                        <DropdownMenuCopyButton content={valuesToCopy}>
-                            {__('complete_blood_count_pages.index.table.menu.copy_values')}
-                        </DropdownMenuCopyButton>
-                    </DropdownMenuGroup>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuGroup>
-                        <DropdownMenuLabel>
-                            {__('complete_blood_count_pages.index.table.menu.actions')}
-                        </DropdownMenuLabel>
-                        <DropdownMenuItem
-                            nativeButton
-                            render={
-                                <Link className="block w-full" href={edit(completeBloodCount.id)} as="button">
-                                    <EditIcon aria-hidden size={14} />{' '}
-                                    {__('complete_blood_count_pages.index.table.menu.edit')}
-                                </Link>
-                            }
-                        />
-                        <DropdownMenuItem variant="destructive" onClick={() => setOpen(true)}>
-                            <DeleteIcon aria-hidden size={14} />{' '}
-                            {__('complete_blood_count_pages.index.table.menu.delete')}
-                        </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                </DropdownMenuContent>
-            </DropdownMenu>
-
-            <ActionConfirmationDialog
-                title={__('complete_blood_count_pages.index.table.delete_dialog.title')}
-                description={__('complete_blood_count_pages.index.table.delete_dialog.description')}
-                open={open}
-                setOpen={setOpen}
-                method="delete"
-                route={destroy(completeBloodCount.id)}
+        <DropdownMenu modal={false}>
+            <DropdownMenuTrigger
+                render={
+                    <Button
+                        aria-label={__('complete_blood_count_pages.index.table.menu.open_label')}
+                        variant="ghost"
+                        className="flex size-8 p-0 aria-expanded:bg-muted"
+                    >
+                        <EllipsisIcon aria-hidden size={16} />
+                    </Button>
+                }
             />
-        </Fragment>
+            <DropdownMenuContent align="end" className="w-40">
+                <DropdownMenuGroup>
+                    <DropdownMenuLabel>
+                        {__('complete_blood_count_pages.index.table.menu.copy_fields')}
+                    </DropdownMenuLabel>
+                    <DropdownMenuCopyButton content={valuesToCopy}>
+                        {__('complete_blood_count_pages.index.table.menu.copy_values')}
+                    </DropdownMenuCopyButton>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuGroup>
+                    <DropdownMenuLabel>{__('complete_blood_count_pages.index.table.menu.actions')}</DropdownMenuLabel>
+                    <DropdownMenuItem
+                        nativeButton
+                        render={
+                            <Link className="block w-full" href={edit(completeBloodCount.id)} as="button">
+                                <EditIcon aria-hidden size={14} />{' '}
+                                {__('complete_blood_count_pages.index.table.menu.edit')}
+                            </Link>
+                        }
+                    />
+                    <DropdownMenuItem variant="destructive" onClick={deleteRecord}>
+                        <DeleteIcon aria-hidden size={14} /> {__('complete_blood_count_pages.index.table.menu.delete')}
+                    </DropdownMenuItem>
+                </DropdownMenuGroup>
+            </DropdownMenuContent>
+        </DropdownMenu>
     );
 }
 

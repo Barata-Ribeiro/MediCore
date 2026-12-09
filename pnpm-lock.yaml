@@ -222,8 +222,8 @@ importers:
         specifier: ^3.11.0
         version: 3.11.0(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@26.6.11)(jiti@2.7.0)(typescript@7.0.2))
       '@inertiaui/modal-react':
-        specifier: ^3.2.0
-        version: 3.2.0(@inertiajs/react@3.11.0(@laravel/echo-react@2.6.3(pusher-js@8.6.0)(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^4.0.3
+        version: 4.0.3(@inertiajs/react@3.11.0(@laravel/echo-react@2.6.3(pusher-js@8.6.0)(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@laravel/passkeys':
         specifier: ^0.4.1
         version: 0.4.1(react@19.3.1)(svelte@5.60.2)(vue@3.5.47(typescript@7.0.2))
@@ -716,10 +716,10 @@ packages:
       '@laravel/echo-vue':
         optional: true
 
-  '@inertiaui/modal-react@3.2.0':
-    resolution: {integrity: sha512-Fy/s1HQerWpiRY+YOdYgxYvxqXuAKwy4S/0tUB7QGabKNtJ4yt0XHVDeATWnt1JRw2GJ4aQ2QPZEg1st5/5vBw==}
+  '@inertiaui/modal-react@4.0.3':
+    resolution: {integrity: sha512-NDmDBkH3OCyp+2UlFcJPiPY0xrJDe66o/RyQlIqQ2+yoPQDIgoZ+NmitZwobVC71lSF7jEW2Pmj6UZiN4Yp+hw==}
     peerDependencies:
-      '@inertiajs/react': ^3.0.0
+      '@inertiajs/react': ^3.11.0
       react: ^19.0.0
       react-dom: ^19.0.0
 
@@ -3596,6 +3596,9 @@ packages:
     resolution: {integrity: sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng==}
     engines: {node: '>=20'}
 
+  tailwind-merge@3.7.3:
+    resolution: {integrity: sha512-mso1nJGehpi+6B8vjy21KqSBRiH07O2gTohSaf7TjbNTYRtT8CHqKJ+6IykDEhfE8e1UpKX7Cx5WjL3QI7jbrQ==}
+
   tailwindcss@4.3.5:
     resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
 
@@ -4322,12 +4325,13 @@ snapshots:
     transitivePeerDependencies:
       - axios
 
-  '@inertiaui/modal-react@3.2.0(@inertiajs/react@3.11.0(@laravel/echo-react@2.6.3(pusher-js@8.6.0)(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@inertiaui/modal-react@4.0.3(@inertiajs/react@3.11.0(@laravel/echo-react@2.6.3(pusher-js@8.6.0)(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@inertiajs/react': 3.11.0(@laravel/echo-react@2.6.3(pusher-js@8.6.0)(react@19.3.1))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@inertiaui/vanilla': 1.15.0
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
+      tailwind-merge: 3.7.3
 
   '@inertiaui/vanilla@1.15.0': {}
 
@@ -6662,6 +6666,8 @@ snapshots:
 
   tagged-tag@1.0.0:
     optional: true
+
+  tailwind-merge@3.7.3: {}
 
   tailwindcss@4.3.5: {}
 
