@@ -9,10 +9,10 @@ use App\Http\Requests\QueryRequest;
 use App\Interfaces\Fitness\ExerciseServiceInterface;
 use App\Models\Fitness\Exercise;
 use Exception;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use InertiaUI\Modal\Modal;
 use Log;
 
 class ExerciseController extends Controller
@@ -42,18 +42,18 @@ class ExerciseController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(): Modal
     {
         syncLangFiles(['exercise_pages', 'muscle_group_pages']);
 
         $user = auth()->user();
 
-        return Inertia::render('fitness/exercise/create', [
+        return Inertia::modal('fitness/exercise/create', [
             'muscleGroups' => $user->muscleGroups()->select(['id', 'name'])->orderBy('name')->get(),
-        ]);
+        ])->baseRoute('exercises.index');
     }
 
-    public function edit(Exercise $exercise): RedirectResponse|Response
+    public function edit(Exercise $exercise): RedirectResponse|Modal
     {
         syncLangFiles(['exercise_pages', 'muscle_group_pages']);
 
@@ -65,13 +65,13 @@ class ExerciseController extends Controller
             return back();
         }
 
-        return Inertia::render('fitness/exercise/edit', [
+        return Inertia::modal('fitness/exercise/edit', [
             'exercise' => $exercise->load(['muscleGroups' => fn ($query) => $query->select(['muscle_groups.id', 'name'])->orderBy('name')]),
             'muscleGroups' => $user->muscleGroups()->select(['id', 'name'])->orderBy('name')->get(),
-        ]);
+        ])->baseRoute('exercises.index');
     }
 
-    public function store(StoreExerciseRequest $request): RedirectResponse|JsonResponse
+    public function store(StoreExerciseRequest $request): RedirectResponse
     {
         $validated = $request->validated();
         $user = $request->user();
@@ -86,37 +86,22 @@ class ExerciseController extends Controller
             $exercise->muscleGroups()->sync($validated['muscle_group_ids'] ?? []);
 
         } catch (Exception $e) {
-            if ($request->expectsJson()) {
-                report($e);
-
-                return response()->json(['message' => __('flash.exercise.store_failed')], 500);
-            }
-
-            Inertia::flash('toast', ['type' => 'error', 'message' => __('flash.exercise.store_failed')]);
             Log::error('Error creating exercise', ['user_id' => $user->id, 'error' => $e->getMessage()]);
 
-            return back()->withInput();
-        }
-
-        if ($request->expectsJson()) {
-            return response()->json(['exercise' => $exercise->load('muscleGroups'), 'message' => __('flash.exercise.store_successfully')], 201);
+            return back()->withInput()->withErrors(['form' => __('flash.exercise.store_failed')]);
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('flash.exercise.store_successfully')]);
 
-        return to_route('exercises.index');
+        return back(fallback: route('exercises.index'))->closeModal(result: $exercise->load('muscleGroups'));
     }
 
-    public function update(UpdateExerciseRequest $request, Exercise $exercise): RedirectResponse|JsonResponse
+    public function update(UpdateExerciseRequest $request, Exercise $exercise): RedirectResponse
     {
         $user = $request->user();
 
         if ($exercise->user_id !== $user->id) {
-            abort_if($request->expectsJson(), 403);
-
-            Inertia::flash('toast', ['type' => 'error', 'message' => __('flash.exercise.update_unauthorized')]);
-
-            return back();
+            return back()->withErrors(['form' => __('flash.exercise.update_unauthorized')]);
         }
 
         $validated = $request->validated();
@@ -130,29 +115,18 @@ class ExerciseController extends Controller
             $exercise->muscleGroups()->sync($validated['muscle_group_ids'] ?? []);
 
         } catch (Exception $e) {
-            if ($request->expectsJson()) {
-                report($e);
-
-                return response()->json(['message' => __('flash.exercise.update_failed')], 500);
-            }
-
-            Inertia::flash('toast', ['type' => 'error', 'message' => __('flash.exercise.update_failed')]);
             Log::error('Error updating exercise', [
                 'user_id' => $user->id,
                 'exercise_id' => $exercise->id,
                 'error' => $e->getMessage(),
             ]);
 
-            return back()->withInput();
-        }
-
-        if ($request->expectsJson()) {
-            return response()->json(['exercise' => $exercise->load('muscleGroups'), 'message' => __('flash.exercise.update_successfully')], 200);
+            return back()->withInput()->withErrors(['form' => __('flash.exercise.update_failed')]);
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('flash.exercise.update_successfully')]);
 
-        return to_route('exercises.index');
+        return back(fallback: route('exercises.index'))->closeModal(result: $exercise->load('muscleGroups'));
     }
 
     public function destroy(Exercise $exercise): RedirectResponse

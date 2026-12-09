@@ -1,14 +1,7 @@
 import MuscleGroupRegistryForm from '@/components/forms/fitness/muscle-group-registry.form';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { lang } from '@erag/lang-sync-inertia/react';
 import { Head } from '@inertiajs/react';
 import { Modal } from '@inertiaui/modal-react';
-import { XIcon } from 'lucide-react';
-
-type CloseActionType = {
-    close: () => void;
-};
 
 export default function CreateMuscleGroup() {
     const { __ } = lang();
@@ -24,19 +17,7 @@ export default function CreateMuscleGroup() {
                 description={__('muscle_group_pages.form.description')}
                 scroll="inside"
             >
-                {({ close }: Readonly<CloseActionType>) => (
-                    <Card>
-                        <CardContent>
-                            <MuscleGroupRegistryForm closeAction={close} />
-                        </CardContent>
-                        <CardFooter>
-                            <Button onClick={close} variant="secondary">
-                                <XIcon aria-hidden data-icon="inline-start" />
-                                {__('muscle_group_pages.form.cancel_action')}
-                            </Button>
-                        </CardFooter>
-                    </Card>
-                )}
+                <MuscleGroupRegistryForm />
             </Modal>
         </>
     );

@@ -9,10 +9,10 @@ use App\Http\Requests\QueryRequest;
 use App\Interfaces\Fitness\MuscleGroupServiceInterface;
 use App\Models\Fitness\MuscleGroup;
 use Exception;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use InertiaUI\Modal\Modal;
 use Log;
 
 class MuscleGroupController extends Controller
@@ -42,14 +42,14 @@ class MuscleGroupController extends Controller
         ]);
     }
 
-    public function create(): Response
+    public function create(): Modal
     {
         syncLangFiles('muscle_group_pages');
 
-        return Inertia::render('fitness/muscle-group/create');
+        return Inertia::modal('fitness/muscle-group/create')->baseRoute('muscle-groups.index');
     }
 
-    public function store(StoreMuscleGroupRequest $request): RedirectResponse|JsonResponse
+    public function store(StoreMuscleGroupRequest $request): RedirectResponse
     {
         $validated = $request->validated();
         $user = $request->user();
@@ -58,28 +58,17 @@ class MuscleGroupController extends Controller
             $muscleGroup = $user->muscleGroups()->create(['name' => $validated['name']]);
 
         } catch (Exception $e) {
-            if ($request->expectsJson()) {
-                report($e);
-
-                return response()->json(['message' => __('flash.muscle_group.store_failed')], 500);
-            }
-
-            Inertia::flash('toast', ['type' => 'error', 'message' => __('flash.muscle_group.store_failed')]);
             Log::error('Error creating muscle group', ['user_id' => $user->id, 'error' => $e->getMessage()]);
 
-            return back()->withInput();
-        }
-
-        if ($request->expectsJson()) {
-            return response()->json(['muscleGroup' => $muscleGroup, 'message' => __('flash.muscle_group.store_successfully')], 201);
+            return back()->withInput()->withErrors(['form' => __('flash.muscle_group.store_failed')]);
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('flash.muscle_group.store_successfully')]);
 
-        return to_route('muscle-groups.index');
+        return back(fallback: route('muscle-groups.index'))->closeModal(result: $muscleGroup);
     }
 
-    public function edit(MuscleGroup $muscleGroup): RedirectResponse|Response
+    public function edit(MuscleGroup $muscleGroup): RedirectResponse|Modal
     {
         syncLangFiles('muscle_group_pages');
 
@@ -91,50 +80,35 @@ class MuscleGroupController extends Controller
             return back();
         }
 
-        return Inertia::render('fitness/muscle-group/edit', [
+        return Inertia::modal('fitness/muscle-group/edit', [
             'muscleGroup' => $muscleGroup,
-        ]);
+        ])->baseRoute('muscle-groups.index');
     }
 
-    public function update(UpdateMuscleGroupRequest $request, MuscleGroup $muscleGroup): RedirectResponse|JsonResponse
+    public function update(UpdateMuscleGroupRequest $request, MuscleGroup $muscleGroup): RedirectResponse
     {
         $user = $request->user();
 
         if ($muscleGroup->user_id !== $user->id) {
-            abort_if($request->expectsJson(), 403);
-
-            Inertia::flash('toast', ['type' => 'error', 'message' => __('flash.muscle_group.update_unauthorized')]);
-
-            return back();
+            return back()->withErrors(['form' => __('flash.muscle_group.update_unauthorized')]);
         }
 
         try {
             $muscleGroup->update(['name' => $request->validated()['name']]);
 
         } catch (Exception $e) {
-            if ($request->expectsJson()) {
-                report($e);
-
-                return response()->json(['message' => __('flash.muscle_group.update_failed')], 500);
-            }
-
-            Inertia::flash('toast', ['type' => 'error', 'message' => __('flash.muscle_group.update_failed')]);
             Log::error('Error updating muscle group', [
                 'user_id' => $user->id,
                 'muscle_group_id' => $muscleGroup->id,
                 'error' => $e->getMessage(),
             ]);
 
-            return back()->withInput();
-        }
-
-        if ($request->expectsJson()) {
-            return response()->json(['muscleGroup' => $muscleGroup, 'message' => __('flash.muscle_group.update_successfully')], 200);
+            return back()->withInput()->withErrors(['form' => __('flash.muscle_group.update_failed')]);
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('flash.muscle_group.update_successfully')]);
 
-        return to_route('muscle-groups.index');
+        return back(fallback: route('muscle-groups.index'))->closeModal(result: $muscleGroup);
     }
 
     public function destroy(MuscleGroup $muscleGroup): RedirectResponse

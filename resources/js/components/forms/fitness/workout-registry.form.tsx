@@ -499,11 +499,17 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
                                                     variant="outline"
                                                     size="sm"
                                                     render={
-                                                        <ModalLink
+                                                        <ModalLink<WorkoutOptionExercise>
                                                             href={createExercise().url}
-                                                            onSaved={(saved: WorkoutOptionExercise) =>
-                                                                saveCatalogExercise(saved, section.key, exercise.key)
-                                                            }
+                                                            onClose={({ result }) => {
+                                                                if (result) {
+                                                                    saveCatalogExercise(
+                                                                        result,
+                                                                        section.key,
+                                                                        exercise.key,
+                                                                    );
+                                                                }
+                                                            }}
                                                             as="button"
                                                         >
                                                             <PlusIcon aria-hidden data-icon="inline-start" />
@@ -519,15 +525,17 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
                                                         variant="ghost"
                                                         size="sm"
                                                         render={
-                                                            <ModalLink
+                                                            <ModalLink<WorkoutOptionExercise>
                                                                 href={editExercise(selected.id).url}
-                                                                onSaved={(saved: WorkoutOptionExercise) =>
-                                                                    saveCatalogExercise(
-                                                                        saved,
-                                                                        section.key,
-                                                                        exercise.key,
-                                                                    )
-                                                                }
+                                                                onClose={({ result }) => {
+                                                                    if (result) {
+                                                                        saveCatalogExercise(
+                                                                            result,
+                                                                            section.key,
+                                                                            exercise.key,
+                                                                        );
+                                                                    }
+                                                                }}
                                                                 as="button"
                                                             >
                                                                 <PencilIcon aria-hidden data-icon="inline-start" />

@@ -5,6 +5,8 @@ use App\Models\Fitness\MuscleGroup;
 use App\Models\User;
 use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia;
+use InertiaUI\Modal\Modal;
+use InertiaUI\Modal\ModalServiceProvider;
 
 beforeEach(function () {
     $this->withoutVite();
@@ -209,20 +211,40 @@ describe('tests for MuscleGroupController', function () {
     });
 });
 
-it('returns a saved muscle group to the calling modal', function (string $method) {
+it('closes the muscle group modal and returns the saved group to its opener', function (string $method) {
     $user = User::factory()->create();
-    $group = $method === 'putJson' ? MuscleGroup::factory()->for($user)->create() : null;
+    $group = $method === 'put' ? MuscleGroup::factory()->for($user)->create() : null;
     $url = $group ? route('muscle-groups.update', $group) : route('muscle-groups.store');
 
-    $response = $this->actingAs($user)->{$method}($url, ['name' => 'Pectorals']);
+    $action = $group ? 'edit' : 'create';
+    $modalUrl = route("muscle-groups.$action", $group ? [$group] : []);
+    $baseUrl = route('workouts.create');
 
-    $response->assertSuccessful()->assertJsonPath('muscleGroup.name', 'Pectorals');
-    $this->assertDatabaseHas('muscle_groups', ['id' => $response->json('muscleGroup.id'), 'name' => 'Pectorals', 'user_id' => $user->id]);
-})->with(['postJson', 'putJson']);
+    $this->actingAs($user)->get($modalUrl)
+        ->assertModal("fitness/muscle-group/$action", route('muscle-groups.index', absolute: false));
+
+    $response = $this->actingAs($user)
+        ->from($modalUrl)
+        ->withHeaders(['X-Inertia' => 'true', Modal::HEADER_BASE_URL => $baseUrl])
+        ->{$method}($url, ['name' => 'Pectorals']);
+
+    $saved = $user->muscleGroups()->where('name', 'Pectorals')->sole();
+    $response->assertRedirect($baseUrl)
+        ->assertInertiaFlash(ModalServiceProvider::FLASH_CLOSE.'.levels', 1)
+        ->assertInertiaFlash(ModalServiceProvider::FLASH_CLOSE.'.result.id', $saved->id)
+        ->assertInertiaFlash(ModalServiceProvider::FLASH_CLOSE.'.result.name', 'Pectorals');
+})->with(['post', 'put']);
 
 it('returns inline validation errors without saving an invalid muscle group from the modal', function () {
-    $this->actingAs(User::factory()->create())->postJson(route('muscle-groups.store'), ['name' => ''])
-        ->assertUnprocessable()->assertJsonValidationErrors(['name' => 'The name field is required.']);
+    $baseUrl = route('muscle-groups.index');
+
+    $this->actingAs(User::factory()->create())
+        ->from(route('muscle-groups.create'))
+        ->withHeaders(['X-Inertia' => 'true', Modal::HEADER_BASE_URL => $baseUrl])
+        ->post(route('muscle-groups.store'), ['name' => ''])
+        ->assertRedirect($baseUrl)
+        ->assertSessionHasErrors(['name' => 'The name field is required.'])
+        ->assertInertiaFlashMissing(ModalServiceProvider::FLASH_CLOSE);
 
     $this->assertDatabaseCount('muscle_groups', 0);
 });
@@ -230,8 +252,14 @@ it('returns inline validation errors without saving an invalid muscle group from
 it('refuses a modal update of another users muscle group', function () {
     $group = MuscleGroup::factory()->create(['name' => 'Original']);
 
-    $this->actingAs(User::factory()->create())->putJson(route('muscle-groups.update', $group), ['name' => 'Changed'])
-        ->assertForbidden();
+    $baseUrl = route('muscle-groups.index');
+
+    $this->actingAs(User::factory()->create())
+        ->withHeaders(['X-Inertia' => 'true', Modal::HEADER_BASE_URL => $baseUrl])
+        ->put(route('muscle-groups.update', $group), ['name' => 'Changed'])
+        ->assertRedirect($baseUrl)
+        ->assertSessionHasErrors(['form' => __('flash.muscle_group.update_unauthorized')])
+        ->assertInertiaFlashMissing(ModalServiceProvider::FLASH_CLOSE);
 
     $this->assertDatabaseHas('muscle_groups', ['id' => $group->id, 'name' => 'Original']);
 });
@@ -241,17 +269,22 @@ it('requires authentication for JSON muscle group creation', function () {
     $this->assertDatabaseCount('muscle_groups', 0);
 });
 
-it('keeps the modal open with a JSON error when muscle group persistence fails', function (string $method) {
+it('keeps the modal open with a form error when muscle group persistence fails', function (string $method) {
     $user = User::factory()->create();
-    $group = $method === 'putJson' ? MuscleGroup::factory()->for($user)->create(['name' => 'Original']) : null;
+    $group = $method === 'put' ? MuscleGroup::factory()->for($user)->create(['name' => 'Original']) : null;
+    $baseUrl = route('muscle-groups.index');
     $eventName = 'eloquent.saving: '.MuscleGroup::class;
     Event::listen($eventName, function () {
         throw new RuntimeException('Persistence unavailable');
     });
 
     try {
-        $this->actingAs($user)->{$method}($group ? route('muscle-groups.update', $group) : route('muscle-groups.store'), ['name' => 'Changed'])
-            ->assertInternalServerError()->assertJsonPath('message', __('flash.muscle_group.'.($group ? 'update_failed' : 'store_failed')));
+        $this->actingAs($user)
+            ->withHeaders(['X-Inertia' => 'true', Modal::HEADER_BASE_URL => $baseUrl])
+            ->{$method}($group ? route('muscle-groups.update', $group) : route('muscle-groups.store'), ['name' => 'Changed'])
+            ->assertRedirect($baseUrl)
+            ->assertSessionHasErrors(['form' => __('flash.muscle_group.'.($group ? 'update_failed' : 'store_failed'))])
+            ->assertInertiaFlashMissing(ModalServiceProvider::FLASH_CLOSE);
 
         $this->assertDatabaseCount('muscle_groups', $group ? 1 : 0);
         if ($group) {
@@ -260,4 +293,4 @@ it('keeps the modal open with a JSON error when muscle group persistence fails',
     } finally {
         Event::forget($eventName);
     }
-})->with(['postJson', 'putJson']);
+})->with(['post', 'put']);

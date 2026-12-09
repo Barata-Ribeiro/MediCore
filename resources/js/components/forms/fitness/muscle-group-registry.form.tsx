@@ -6,34 +6,24 @@ import { Spinner } from '@/components/ui/spinner';
 import { store, update } from '@/routes/muscle-groups';
 import type { CatalogMuscleGroup } from '@/types/application/fitness/catalog';
 import { lang } from '@erag/lang-sync-inertia/react';
-import { router, useHttp, usePage } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import { useModal } from '@inertiaui/modal-react';
-import { Activity, type FormEvent } from 'react';
-import { toast } from 'sonner';
+import { Activity, type SubmitEvent } from 'react';
 
-type Props = { muscleGroup?: CatalogMuscleGroup | null; closeAction: () => void };
+type Props = { muscleGroup?: CatalogMuscleGroup | null };
 
-export default function MuscleGroupRegistryForm({ muscleGroup, closeAction }: Readonly<Props>) {
+export default function MuscleGroupRegistryForm({ muscleGroup }: Readonly<Props>) {
     const { __ } = lang();
     const modal = useModal();
-    const page = usePage();
-    const form = useHttp<{ name: string }, { muscleGroup: CatalogMuscleGroup; message: string }>({
+    const form = useForm({
         name: muscleGroup?.name ?? '',
     });
 
-    const submit = async (event: FormEvent<HTMLFormElement>) => {
+    const errors: Record<string, string | undefined> = form.errors;
+
+    const submit = (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
-        try {
-            const response = await form.submit(muscleGroup ? update(muscleGroup.id) : store());
-            modal?.emit('saved', response.muscleGroup);
-            toast.success(response.message);
-            closeAction();
-            if (page.component === 'fitness/muscle-group/index') {
-                router.reload({ only: ['muscleGroups'] });
-            }
-        } catch {
-            toast.error(__('muscle_group_pages.form.save_failed'));
-        }
+        form.submit(muscleGroup ? update(muscleGroup.id) : store());
     };
 
     return (
@@ -53,8 +43,10 @@ export default function MuscleGroupRegistryForm({ muscleGroup, closeAction }: Re
                     <InputError message={form.errors.name} />
                 </Field>
 
+                <InputError message={errors['form']} role="alert" />
+
                 <div className="flex justify-end gap-2">
-                    <Button type="button" variant="outline" onClick={closeAction}>
+                    <Button type="button" variant="outline" onClick={() => void modal?.close()}>
                         {__('muscle_group_pages.form.cancel_action')}
                     </Button>
                     <Button data-test="save-muscle-group" type="submit" disabled={form.processing}>

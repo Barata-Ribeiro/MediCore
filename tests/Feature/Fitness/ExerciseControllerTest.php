@@ -5,6 +5,8 @@ use App\Models\Fitness\MuscleGroup;
 use App\Models\User;
 use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia;
+use InertiaUI\Modal\Modal;
+use InertiaUI\Modal\ModalServiceProvider;
 
 beforeEach(function () {
     $this->withoutVite();
@@ -150,20 +152,20 @@ describe('tests for ExerciseController', function () {
         ]);
     });
 
-    it('returns the create view with muscle groups for authenticated users', function () {
+    it('opens the create modal with muscle groups for authenticated users', function () {
         $user = User::factory()->create();
         MuscleGroup::factory()->for($user)->create(['name' => 'Pectorals']);
 
         $response = $this->actingAs($user)->get(route('exercises.create'));
 
-        $response->assertOk();
-        $response->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('fitness/exercise/create')
-            ->has('muscleGroups', 1)
-        );
+        $response->assertOk()
+            ->assertModal('fitness/exercise/create', route('exercises.index', absolute: false))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('muscleGroups', 1)
+            );
     });
 
-    it('returns the edit view with exercise and muscle groups for authenticated users', function () {
+    it('opens the edit modal with exercise and muscle groups for authenticated users', function () {
         $user = User::factory()->create();
         $muscleGroup = MuscleGroup::factory()->for($user)->create(['name' => 'Pectorals']);
         $exercise = Exercise::factory()->for($user)->create(['name' => 'Bench Press']);
@@ -171,12 +173,12 @@ describe('tests for ExerciseController', function () {
 
         $response = $this->actingAs($user)->get(route('exercises.edit', $exercise));
 
-        $response->assertOk();
-        $response->assertInertia(fn (AssertableInertia $page) => $page
-            ->component('fitness/exercise/edit')
-            ->where('exercise.id', $exercise->id)
-            ->has('muscleGroups', 1)
-        );
+        $response->assertOk()
+            ->assertModal('fitness/exercise/edit', route('exercises.index', absolute: false))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('exercise.id', $exercise->id)
+                ->has('muscleGroups', 1)
+            );
     });
 
     it('blocks storing exercise with muscle group from another user', function () {
@@ -234,25 +236,43 @@ describe('tests for ExerciseController', function () {
     });
 });
 
-it('returns a saved exercise and its groups to the calling modal', function (string $method) {
+it('closes the exercise modal and returns the saved exercise to the workout form', function (string $method) {
     $user = User::factory()->create();
     $group = MuscleGroup::factory()->for($user)->create(['name' => 'Pectorals']);
-    $exercise = $method === 'putJson' ? Exercise::factory()->for($user)->create() : null;
+    $exercise = $method === 'put' ? Exercise::factory()->for($user)->create() : null;
     $url = $exercise ? route('exercises.update', $exercise) : route('exercises.store');
 
-    $response = $this->actingAs($user)->{$method}($url, ['name' => 'Bench press', 'muscle_group_ids' => [$group->id]]);
+    $action = $exercise ? 'edit' : 'create';
+    $modalUrl = route("exercises.$action", $exercise ? [$exercise] : []);
+    $baseUrl = route('workouts.create');
 
-    $response->assertSuccessful()->assertJsonPath('exercise.name', 'Bench press')->assertJsonPath('exercise.muscle_groups.0.id', $group->id);
-    $this->assertDatabaseHas('exercises', ['id' => $response->json('exercise.id'), 'name' => 'Bench press', 'user_id' => $user->id]);
-    $this->assertDatabaseHas('exercise_muscle_groups', ['exercise_id' => $response->json('exercise.id'), 'muscle_group_id' => $group->id]);
-})->with(['postJson', 'putJson']);
+    $response = $this->actingAs($user)
+        ->from($modalUrl)
+        ->withHeaders(['X-Inertia' => 'true', Modal::HEADER_BASE_URL => $baseUrl])
+        ->{$method}($url, ['name' => 'Bench press', 'muscle_group_ids' => [$group->id]]);
+
+    $saved = $user->exercises()->where('name', 'Bench press')->sole();
+    $response->assertRedirect($baseUrl)
+        ->assertInertiaFlash(ModalServiceProvider::FLASH_CLOSE.'.levels', 1)
+        ->assertInertiaFlash(ModalServiceProvider::FLASH_CLOSE.'.result.id', $saved->id)
+        ->assertInertiaFlash(ModalServiceProvider::FLASH_CLOSE.'.result.name', 'Bench press')
+        ->assertInertiaFlash(ModalServiceProvider::FLASH_CLOSE.'.result.muscle_groups.0.id', $group->id);
+    $this->assertDatabaseHas('exercise_muscle_groups', ['exercise_id' => $saved->id, 'muscle_group_id' => $group->id]);
+})->with(['post', 'put']);
 
 it('returns inline validation errors without saving an invalid exercise from the modal', function () {
     $user = User::factory()->create();
     $foreignGroup = MuscleGroup::factory()->create();
 
-    $this->actingAs($user)->postJson(route('exercises.store'), ['name' => 'Bench press', 'muscle_group_ids' => [$foreignGroup->id]])
-        ->assertUnprocessable()->assertJsonValidationErrors('muscle_group_ids.0');
+    $baseUrl = route('exercises.index');
+
+    $this->actingAs($user)
+        ->from(route('exercises.create'))
+        ->withHeaders(['X-Inertia' => 'true', Modal::HEADER_BASE_URL => $baseUrl])
+        ->post(route('exercises.store'), ['name' => 'Bench press', 'muscle_group_ids' => [$foreignGroup->id]])
+        ->assertRedirect($baseUrl)
+        ->assertSessionHasErrors('muscle_group_ids.0')
+        ->assertInertiaFlashMissing(ModalServiceProvider::FLASH_CLOSE);
 
     $this->assertDatabaseCount('exercises', 0);
 });
@@ -260,8 +280,14 @@ it('returns inline validation errors without saving an invalid exercise from the
 it('refuses a modal update of another users exercise', function () {
     $exercise = Exercise::factory()->create(['name' => 'Original']);
 
-    $this->actingAs(User::factory()->create())->putJson(route('exercises.update', $exercise), ['name' => 'Changed'])
-        ->assertForbidden();
+    $baseUrl = route('exercises.index');
+
+    $this->actingAs(User::factory()->create())
+        ->withHeaders(['X-Inertia' => 'true', Modal::HEADER_BASE_URL => $baseUrl])
+        ->put(route('exercises.update', $exercise), ['name' => 'Changed'])
+        ->assertRedirect($baseUrl)
+        ->assertSessionHasErrors(['form' => __('flash.exercise.update_unauthorized')])
+        ->assertInertiaFlashMissing(ModalServiceProvider::FLASH_CLOSE);
 
     $this->assertDatabaseHas('exercises', ['id' => $exercise->id, 'name' => 'Original']);
 });
@@ -271,17 +297,22 @@ it('requires authentication for JSON exercise creation', function () {
     $this->assertDatabaseCount('exercises', 0);
 });
 
-it('keeps the modal open with a JSON error when exercise persistence fails', function (string $method) {
+it('keeps the modal open with a form error when exercise persistence fails', function (string $method) {
     $user = User::factory()->create();
-    $exercise = $method === 'putJson' ? Exercise::factory()->for($user)->create(['name' => 'Original']) : null;
+    $exercise = $method === 'put' ? Exercise::factory()->for($user)->create(['name' => 'Original']) : null;
+    $baseUrl = route('exercises.index');
     $eventName = 'eloquent.saving: '.Exercise::class;
     Event::listen($eventName, function () {
         throw new RuntimeException('Persistence unavailable');
     });
 
     try {
-        $this->actingAs($user)->{$method}($exercise ? route('exercises.update', $exercise) : route('exercises.store'), ['name' => 'Changed'])
-            ->assertInternalServerError()->assertJsonPath('message', __('flash.exercise.'.($exercise ? 'update_failed' : 'store_failed')));
+        $this->actingAs($user)
+            ->withHeaders(['X-Inertia' => 'true', Modal::HEADER_BASE_URL => $baseUrl])
+            ->{$method}($exercise ? route('exercises.update', $exercise) : route('exercises.store'), ['name' => 'Changed'])
+            ->assertRedirect($baseUrl)
+            ->assertSessionHasErrors(['form' => __('flash.exercise.'.($exercise ? 'update_failed' : 'store_failed'))])
+            ->assertInertiaFlashMissing(ModalServiceProvider::FLASH_CLOSE);
 
         $this->assertDatabaseCount('exercises', $exercise ? 1 : 0);
         if ($exercise) {
@@ -290,4 +321,4 @@ it('keeps the modal open with a JSON error when exercise persistence fails', fun
     } finally {
         Event::forget($eventName);
     }
-})->with(['postJson', 'putJson']);
+})->with(['post', 'put']);
