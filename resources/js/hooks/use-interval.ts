@@ -31,9 +31,8 @@ export function useInterval(
 
     const start = useCallback(() => {
         setActive((old) => {
-            if (!old && !intervalRef.current) {
+            if (!old && !intervalRef.current)
                 intervalRef.current = window.setInterval(fnRef.current!, intervalValueRef.current);
-            }
 
             return true;
         });
@@ -42,9 +41,7 @@ export function useInterval(
     const stop = useCallback(() => {
         setActive(false);
 
-        if (intervalRef.current) {
-            window.clearInterval(intervalRef.current);
-        }
+        if (intervalRef.current) window.clearInterval(intervalRef.current);
 
         intervalRef.current = null;
     }, []);
@@ -52,18 +49,15 @@ export function useInterval(
     const toggle = useCallback(() => {
         setActive((current) => {
             if (current) {
-                if (intervalRef.current) {
-                    window.clearInterval(intervalRef.current);
-                }
+                if (intervalRef.current) window.clearInterval(intervalRef.current);
 
                 intervalRef.current = null;
 
                 return false;
             }
 
-            if (!intervalRef.current) {
+            if (!intervalRef.current)
                 intervalRef.current = window.setInterval(fnRef.current!, intervalValueRef.current);
-            }
 
             return true;
         });
@@ -76,17 +70,13 @@ export function useInterval(
     useEffect(() => {
         fnRef.current = fn;
 
-        if (active) {
-            start();
-        }
+        if (active) start();
 
         return stop;
     }, [fn, active, interval, stop, start]);
 
     useEffect(() => {
-        if (autoInvoke) {
-            start();
-        }
+        if (autoInvoke) start();
     }, [autoInvoke, start]);
 
     return { start, stop, toggle, active };

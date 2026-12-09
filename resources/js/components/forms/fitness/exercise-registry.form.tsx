@@ -138,7 +138,7 @@ export default function ExerciseRegistryForm({ exercise, muscleGroups }: Readonl
                         <Activity mode={form.processing ? 'visible' : 'hidden'}>
                             <Spinner aria-hidden data-icon="inline-start" />
                         </Activity>
-                        {__('exercise_pages.form.' + (exercise ? 'update_action' : 'create_action'))}
+                        {__(`exercise_pages.form.${exercise ? 'update_action' : 'create_action'}`)}
                     </Button>
                 </div>
             </FieldGroup>

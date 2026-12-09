@@ -21,25 +21,15 @@ const BMI_PROGRESS_MIN = 16;
 const BMI_PROGRESS_MAX = 40;
 
 function getBMIProgressPercentage(bmi: number): number {
-    if (bmi <= BMI_PROGRESS_MIN) {
-        return 0;
-    }
+    if (bmi <= BMI_PROGRESS_MIN) return 0;
 
-    if (bmi <= 18.5) {
-        return ((bmi - BMI_PROGRESS_MIN) / (18.5 - BMI_PROGRESS_MIN)) * 25;
-    }
+    if (bmi <= 18.5) return ((bmi - BMI_PROGRESS_MIN) / (18.5 - BMI_PROGRESS_MIN)) * 25;
 
-    if (bmi <= 25) {
-        return 25 + ((bmi - 18.5) / (25 - 18.5)) * 25;
-    }
+    if (bmi <= 25) return 25 + ((bmi - 18.5) / (25 - 18.5)) * 25;
 
-    if (bmi <= 30) {
-        return 50 + ((bmi - 25) / (30 - 25)) * 25;
-    }
+    if (bmi <= 30) return 50 + ((bmi - 25) / (30 - 25)) * 25;
 
-    if (bmi <= BMI_PROGRESS_MAX) {
-        return 75 + ((bmi - 30) / (BMI_PROGRESS_MAX - 30)) * 25;
-    }
+    if (bmi <= BMI_PROGRESS_MAX) return 75 + ((bmi - 30) / (BMI_PROGRESS_MAX - 30)) * 25;
 
     return 100;
 }

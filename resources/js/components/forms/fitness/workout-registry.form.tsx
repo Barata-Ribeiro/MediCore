@@ -142,9 +142,7 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
         const current = result[position];
         const target = result[position + direction];
 
-        if (current === undefined || target === undefined) {
-            return result;
-        }
+        if (current === undefined || target === undefined) return result;
 
         result[position] = target;
         result[position + direction] = current;
@@ -162,9 +160,7 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
                 exercises: section.exercises.map((exercise) => {
                     const selectedRow = section.key === sectionKey && exercise.key === exerciseKey;
 
-                    if (!selectedRow && exercise.exercise_id !== saved.id) {
-                        return exercise;
-                    }
+                    if (!selectedRow && exercise.exercise_id !== saved.id) return exercise;
 
                     return {
                         ...exercise,
@@ -209,11 +205,8 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
             })),
         }));
 
-        if (workout) {
-            put(update(workout.id).url, { preserveScroll: true });
-        } else {
-            post(store().url, { preserveScroll: true });
-        }
+        if (workout) put(update(workout.id).url, { preserveScroll: true });
+        else post(store().url, { preserveScroll: true });
     };
 
     const addSection = () =>
@@ -234,16 +227,14 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
                     <FieldGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                         {(['goal', 'method', 'filled_at', 'next_change_at'] as const).map((name) => (
                             <Field key={name} data-invalid={!!errors[name]}>
-                                <FieldLabel htmlFor={name}>{__('workout_pages.form.' + name)}</FieldLabel>
+                                <FieldLabel htmlFor={name}>{__(`workout_pages.form.${name}`)}</FieldLabel>
                                 <Input
                                     id={name}
                                     type={name.endsWith('_at') ? 'date' : 'text'}
                                     value={data[name]}
                                     onChange={(event) => setData(name, event.target.value)}
                                     placeholder={
-                                        name.endsWith('_at')
-                                            ? undefined
-                                            : __('workout_pages.form.' + name + '_placeholder')
+                                        name.endsWith('_at') ? undefined : __(`workout_pages.form.${name}_placeholder`)
                                     }
                                     aria-invalid={!!errors[name]}
                                 />
@@ -253,14 +244,14 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
 
                         {(['rest_between_sets', 'rest_between_exercises'] as const).map((name) => (
                             <Field key={name} data-invalid={!!errors[name]}>
-                                <FieldLabel htmlFor={name}>{__('workout_pages.form.' + name)}</FieldLabel>
+                                <FieldLabel htmlFor={name}>{__(`workout_pages.form.${name}`)}</FieldLabel>
                                 <Input
                                     id={name}
                                     type="number"
                                     min={0}
                                     value={data[name]}
                                     onChange={(event) => setData(name, event.target.value)}
-                                    placeholder={__('workout_pages.form.' + name + '_placeholder')}
+                                    placeholder={__(`workout_pages.form.${name}_placeholder`)}
                                     aria-invalid={!!errors[name]}
                                 />
                                 <InputError message={errors[name]} />
@@ -554,7 +545,7 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
                                                 data-invalid={!!error(`${path}.${name}`)}
                                             >
                                                 <FieldLabel htmlFor={`${path}.${name}`}>
-                                                    {__('workout_pages.form.' + name)}
+                                                    {__(`workout_pages.form.${name}`)}
                                                     {name === 'load' && ` (${exercise.load_unit})`}
                                                 </FieldLabel>
                                                 <Input
@@ -636,7 +627,7 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
                                                 {(['code', 'load_unit'] as const).map((name) => (
                                                     <Field key={name} data-invalid={!!error(`${path}.${name}`)}>
                                                         <FieldLabel htmlFor={`${path}.${name}`}>
-                                                            {__('workout_pages.form.' + name)}
+                                                            {__(`workout_pages.form.${name}`)}
                                                         </FieldLabel>
                                                         <Input
                                                             id={`${path}.${name}`}
@@ -711,7 +702,7 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
                     ) : (
                         <SaveIcon aria-hidden data-icon="inline-start" />
                     )}
-                    {__('workout_pages.form.' + (workout ? 'update_button' : 'create_button'))}
+                    {__(`workout_pages.form.${workout ? 'update_button' : 'create_button'}`)}
                 </Button>
             </div>
         </form>

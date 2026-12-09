@@ -28,9 +28,7 @@ export default function AppearanceMenu() {
     const { __ } = lang();
 
     useIsomorphicLayoutEffect(() => {
-        if (!isMounted) {
-            return;
-        }
+        if (!isMounted) return;
     }, [appearance, isMounted]);
 
     const tabs: AppearanceTab[] = [
@@ -41,9 +39,7 @@ export default function AppearanceMenu() {
 
     const ActiveIcon = tabs.find((tab) => tab.value === appearance)?.icon;
 
-    if (!ActiveIcon) {
-        return null;
-    }
+    if (!ActiveIcon) return null;
 
     return (
         <DropdownMenu>

@@ -236,21 +236,15 @@ export default function TwoFactorSetupModal({
         handleClose();
     };
     useIsomorphicLayoutEffect(() => {
-        if (!isMounted) {
-            return;
-        }
+        if (!isMounted) return;
 
         fetchSetupDataRef.current = fetchSetupData;
     }, [fetchSetupData]);
 
     useIsomorphicLayoutEffect(() => {
-        if (!isMounted) {
-            return;
-        }
+        if (!isMounted) return;
 
-        if (isOpen && !qrCodeSvg) {
-            void fetchSetupDataRef.current();
-        }
+        if (isOpen && !qrCodeSvg) void fetchSetupDataRef.current();
 
         if (twoFactorEnabled) {
             setModalConfig({

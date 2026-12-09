@@ -143,11 +143,8 @@ export function useDebouncedCallback<T extends (...args: any[]) => any>(
 
     useEffect(
         () => () => {
-            if (flushOnUnmount) {
-                lastCallback.flush();
-            } else {
-                lastCallback.cancel();
-            }
+            if (flushOnUnmount) lastCallback.flush();
+            else lastCallback.cancel();
         },
         [lastCallback, flushOnUnmount],
     );

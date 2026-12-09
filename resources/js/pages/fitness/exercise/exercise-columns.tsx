@@ -34,9 +34,7 @@ function ActionsCell({ exercise }: Readonly<{ exercise: CatalogExercise }>) {
             variant: 'destructive',
         });
 
-        if (confirmed) {
-            router.delete(destroy(exercise.id).url);
-        }
+        if (confirmed) router.delete(destroy(exercise.id).url);
     };
 
     return (

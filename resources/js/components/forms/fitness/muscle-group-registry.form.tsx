@@ -53,7 +53,7 @@ export default function MuscleGroupRegistryForm({ muscleGroup }: Readonly<Props>
                         <Activity mode={form.processing ? 'visible' : 'hidden'}>
                             <Spinner aria-hidden data-icon="inline-start" />
                         </Activity>
-                        {__('muscle_group_pages.form.' + (muscleGroup ? 'update_action' : 'create_action'))}
+                        {__(`muscle_group_pages.form.${muscleGroup ? 'update_action' : 'create_action'}`)}
                     </Button>
                 </div>
             </FieldGroup>

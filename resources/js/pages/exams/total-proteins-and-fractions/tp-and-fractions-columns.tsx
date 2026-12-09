@@ -48,9 +48,7 @@ function ActionsCell({
             variant: 'destructive',
         });
 
-        if (confirmed) {
-            router.delete(TotalProteinsAndFractionsController.destroy(totalProteinsAndFractions.id).url);
-        }
+        if (confirmed) router.delete(TotalProteinsAndFractionsController.destroy(totalProteinsAndFractions.id).url);
     };
 
     const valuesToCopy = trans('total_proteins_and_fractions_pages.index.table.copy_values_content', {

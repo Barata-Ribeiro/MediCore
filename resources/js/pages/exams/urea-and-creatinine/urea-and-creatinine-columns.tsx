@@ -43,9 +43,7 @@ function ActionsCell({ ureaAndCreatinine }: Readonly<{ ureaAndCreatinine: UreaAn
             variant: 'destructive',
         });
 
-        if (confirmed) {
-            router.delete(destroy(ureaAndCreatinine.id).url);
-        }
+        if (confirmed) router.delete(destroy(ureaAndCreatinine.id).url);
     };
 
     const valuesToCopy = trans('urea_and_creatinine_pages.index.table.copy_values_content', {

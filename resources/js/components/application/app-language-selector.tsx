@@ -23,9 +23,7 @@ export default function AppLanguageSelector() {
     const handleLocaleChange = (locale: string): void => {
         const nextLocale = locale as AppLocale;
 
-        if (nextLocale === currentLocale) {
-            return;
-        }
+        if (nextLocale === currentLocale) return;
 
         const endpoint = update();
 

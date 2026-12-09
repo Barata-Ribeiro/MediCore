@@ -43,9 +43,7 @@ function ActionsCell({ lipidProfile }: Readonly<{ lipidProfile: LipidProfile }>)
             variant: 'destructive',
         });
 
-        if (confirmed) {
-            router.delete(LipidProfileController.destroy(lipidProfile.id).url);
-        }
+        if (confirmed) router.delete(LipidProfileController.destroy(lipidProfile.id).url);
     };
 
     const valuesToCopy = trans('lipid_profile_pages.index.table.copy_values_content', {

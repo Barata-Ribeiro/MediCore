@@ -22,11 +22,8 @@ export default function DataTableColumnHeader<TData extends RowData, TValue>({
     const isSortableOrHideable = !column.getCanSort() && !column.getCanHide();
 
     if (isSortableOrHideable) {
-        if (new RegExp(/actions/i).exec(title)) {
-            return <span className="sr-only">{title}</span>;
-        } else {
-            return <span className="capitalize">{title}</span>;
-        }
+        if (new RegExp(/actions/i).exec(title)) return <span className="sr-only">{title}</span>;
+        else return <span className="capitalize">{title}</span>;
     }
 
     return (

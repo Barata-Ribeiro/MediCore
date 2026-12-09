@@ -17,7 +17,7 @@ export default function Show({ workout }: Readonly<{ workout: WorkoutResource }>
     const formatDate = (value: string | null) =>
         value
             ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(
-                  new Date(value.slice(0, 10) + 'T00:00:00Z'),
+                  new Date(`${value.slice(0, 10)}T00:00:00Z`),
               )
             : '—';
     const seconds = (value: number | null) =>
@@ -66,7 +66,7 @@ export default function Show({ workout }: Readonly<{ workout: WorkoutResource }>
                             </CardDescription>
                         </div>
                         <Badge variant={workout.is_active ? 'default' : 'secondary'}>
-                            {__('workout_pages.shared.' + (workout.is_active ? 'active_status' : 'inactive_status'))}
+                            {__(`workout_pages.shared.${workout.is_active ? 'active_status' : 'inactive_status'}`)}
                         </Badge>
                     </div>
                 </CardHeader>
@@ -82,7 +82,7 @@ export default function Show({ workout }: Readonly<{ workout: WorkoutResource }>
                             ] as const
                         ).map(([label, value]) => (
                             <div key={label} className="flex flex-col gap-1">
-                                <dt className="text-sm text-muted-foreground">{__('workout_pages.form.' + label)}</dt>
+                                <dt className="text-sm text-muted-foreground">{__(`workout_pages.form.${label}`)}</dt>
                                 <dd className="font-medium tabular-nums">{value}</dd>
                             </div>
                         ))}
@@ -149,7 +149,7 @@ export default function Show({ workout }: Readonly<{ workout: WorkoutResource }>
                                             <TableRow>
                                                 {['order', 'exercise', 'sets', 'reps', 'load', 'rest'].map((column) => (
                                                     <TableHead key={column}>
-                                                        {__('workout_pages.show.table.' + column)}
+                                                        {__(`workout_pages.show.table.${column}`)}
                                                     </TableHead>
                                                 ))}
                                             </TableRow>
@@ -228,7 +228,7 @@ export default function Show({ workout }: Readonly<{ workout: WorkoutResource }>
                                                     ).map(([label, value]) => (
                                                         <div key={label}>
                                                             <dt className="text-xs text-muted-foreground">
-                                                                {__('workout_pages.show.table.' + label)}
+                                                                {__(`workout_pages.show.table.${label}`)}
                                                             </dt>
                                                             <dd className="font-medium tabular-nums">{value}</dd>
                                                         </div>

@@ -60,9 +60,8 @@ function Transfers() {
                 line: transfer.error_line ?? '',
             });
 
-            if (transfer.status === 'failed') {
-                toast.error(message, { id: transfer.id });
-            } else {
+            if (transfer.status === 'failed') toast.error(message, { id: transfer.id });
+            else {
                 toast.success(message, {
                     id: transfer.id,
                     duration: transfer.direction === 'export' ? 15000 : 5000,

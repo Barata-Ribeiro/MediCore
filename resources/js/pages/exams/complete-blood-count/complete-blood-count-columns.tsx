@@ -40,9 +40,7 @@ function ActionsCell({ completeBloodCount }: Readonly<{ completeBloodCount: Comp
             variant: 'destructive',
         });
 
-        if (confirmed) {
-            router.delete(destroy(completeBloodCount.id).url);
-        }
+        if (confirmed) router.delete(destroy(completeBloodCount.id).url);
     };
 
     const valuesToCopy = trans('complete_blood_count_pages.index.table.copy_values_content', {

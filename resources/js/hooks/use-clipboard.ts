@@ -47,9 +47,7 @@ export function useClipboard(options: UseClipboardInput = {}): UseClipboardRetur
                     handleCopyResult(true);
                 })
                 .catch((err) => setError(err));
-        } else {
-            setError(new Error('useClipboard: navigator.clipboard is not supported'));
-        }
+        } else setError(new Error('useClipboard: navigator.clipboard is not supported'));
     };
 
     const reset = () => {
