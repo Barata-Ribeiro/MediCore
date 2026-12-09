@@ -42,7 +42,6 @@ export default defineConfig({
     build: {
         target: 'esnext',
         minify: 'oxc',
-        chunkSizeWarningLimit: 1000,
         rolldownOptions: {
             output: {
                 entryFileNames: '[hash].js',
@@ -54,6 +53,35 @@ export default defineConfig({
         cssCodeSplit: true,
         sourcemap: false,
         assetsInlineLimit: 4096,
+    },
+    environments: {
+        client: {
+            build: {
+                rolldownOptions: {
+                    output: {
+                        codeSplitting: {
+                            groups: [
+                                { name: 'react', test: /[\\/]node_modules[\\/](react|react-dom)[\\/]/ },
+                                {
+                                    name: 'realtime',
+                                    test: /[\\/]node_modules[\\/](@laravel[\\/]echo-react|laravel-echo|pusher-js)[\\/]/,
+                                },
+                                { name: 'inertia', test: /[\\/]node_modules[\\/]@(inertiajs|inertiaui)[\\/]/ },
+                            ],
+                        },
+                    },
+                },
+            },
+        },
+        ssr: {
+            build: {
+                rolldownOptions: {
+                    output: {
+                        entryFileNames: 'ssr.js',
+                    },
+                },
+            },
+        },
     },
     server: {
         host: 'medicore.test',
