@@ -1,5 +1,4 @@
 import { createAppColumnHelper } from '@/hooks/table';
-import ActionConfirmationDialog from '@/components/common/action-confirmation-dialog';
 import DataTableColumnHeader from '@/components/table/data-table-column-header';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,10 +12,10 @@ import {
 import { destroy, edit } from '@/routes/muscle-groups';
 import type { CatalogMuscleGroup } from '@/types/application/fitness/catalog';
 import { lang } from '@erag/lang-sync-inertia/react';
-import { ModalLink } from '@inertiaui/modal-react';
+import { router } from '@inertiajs/react';
+import { confirm, ModalLink } from '@inertiaui/modal-react';
 import type { Column, ColumnDef } from '@/types/data-table';
 import { CalendarIcon, DeleteIcon, DumbbellIcon, EditIcon, EllipsisIcon } from 'lucide-react';
-import { Fragment, useState } from 'react';
 
 function TableColumnHeader({
     column,
@@ -27,54 +26,56 @@ function TableColumnHeader({
 
 function ActionsCell({ muscleGroup }: Readonly<{ muscleGroup: CatalogMuscleGroup }>) {
     const { __ } = lang();
-    const [open, setOpen] = useState(false);
+
+    const deleteRecord = async () => {
+        const confirmed = await confirm({
+            title: __('muscle_group_pages.index.table.delete_dialog.title'),
+            description: __('muscle_group_pages.index.table.delete_dialog.description'),
+            confirmText: __('muscle_group_pages.index.table.menu.delete'),
+            cancelText: __('main.actions.cancel'),
+            variant: 'destructive',
+        });
+
+        if (confirmed) {
+            router.delete(destroy(muscleGroup.id).url);
+        }
+    };
 
     return (
-        <Fragment>
-            <DropdownMenu modal={false}>
-                <DropdownMenuTrigger
-                    render={
-                        <Button
-                            aria-label={__('muscle_group_pages.index.table.menu.open_label')}
-                            variant="ghost"
-                            className="flex size-8 p-0 aria-expanded:bg-muted"
-                        >
-                            <EllipsisIcon aria-hidden size={16} />
-                        </Button>
-                    }
-                />
-                <DropdownMenuContent align="end" className="w-40">
-                    <DropdownMenuGroup>
-                        <DropdownMenuLabel>{__('muscle_group_pages.index.table.menu.actions')}</DropdownMenuLabel>
-                        <DropdownMenuItem
-                            nativeButton
-                            render={
-                                <ModalLink
-                                    className="block w-full"
-                                    href={edit(muscleGroup.id).url}
-                                    method={edit(muscleGroup.id).method}
-                                    as="button"
-                                >
-                                    <EditIcon aria-hidden size={14} /> {__('muscle_group_pages.index.table.menu.edit')}
-                                </ModalLink>
-                            }
-                        />
-                        <DropdownMenuItem variant="destructive" onSelect={() => setOpen(true)}>
-                            <DeleteIcon aria-hidden size={14} /> {__('muscle_group_pages.index.table.menu.delete')}
-                        </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                </DropdownMenuContent>
-            </DropdownMenu>
-
-            <ActionConfirmationDialog
-                title={__('muscle_group_pages.index.table.delete_dialog.title')}
-                description={__('muscle_group_pages.index.table.delete_dialog.description')}
-                open={open}
-                setOpen={setOpen}
-                method="delete"
-                route={destroy(muscleGroup.id)}
+        <DropdownMenu modal={false}>
+            <DropdownMenuTrigger
+                render={
+                    <Button
+                        aria-label={__('muscle_group_pages.index.table.menu.open_label')}
+                        variant="ghost"
+                        className="flex size-8 p-0 aria-expanded:bg-muted"
+                    >
+                        <EllipsisIcon aria-hidden size={16} />
+                    </Button>
+                }
             />
-        </Fragment>
+            <DropdownMenuContent align="end" className="w-40">
+                <DropdownMenuGroup>
+                    <DropdownMenuLabel>{__('muscle_group_pages.index.table.menu.actions')}</DropdownMenuLabel>
+                    <DropdownMenuItem
+                        nativeButton
+                        render={
+                            <ModalLink
+                                className="block w-full"
+                                href={edit(muscleGroup.id).url}
+                                method={edit(muscleGroup.id).method}
+                                as="button"
+                            >
+                                <EditIcon aria-hidden size={14} /> {__('muscle_group_pages.index.table.menu.edit')}
+                            </ModalLink>
+                        }
+                    />
+                    <DropdownMenuItem variant="destructive" onClick={deleteRecord}>
+                        <DeleteIcon aria-hidden size={14} /> {__('muscle_group_pages.index.table.menu.delete')}
+                    </DropdownMenuItem>
+                </DropdownMenuGroup>
+            </DropdownMenuContent>
+        </DropdownMenu>
     );
 }
 
