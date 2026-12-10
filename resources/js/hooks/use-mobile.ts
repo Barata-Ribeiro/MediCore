@@ -84,9 +84,9 @@ export const useIsMobile = (breakpointValue = MOBILE_BREAKPOINT): UseIsMobileRet
         const mediaQuery = globalThis.window.matchMedia(`(max-width: ${breakpointValue}px)`);
         const handleChange = () => checkIsMobile();
 
-        if (mediaQuery.addEventListener) {
+        if (mediaQuery.addEventListener)
             mediaQuery.addEventListener('change', handleChange, { signal: controller.signal });
-        } else {
+        else {
             // Fallback for older browsers
             mediaQuery.addListener(handleChange);
         }
@@ -95,11 +95,8 @@ export const useIsMobile = (breakpointValue = MOBILE_BREAKPOINT): UseIsMobileRet
         globalThis.window.addEventListener('resize', checkIsMobile, { signal: controller.signal });
 
         return () => {
-            if (mediaQuery.removeEventListener) {
-                mediaQuery.removeEventListener('change', handleChange);
-            } else {
-                mediaQuery.removeListener(handleChange);
-            }
+            if (mediaQuery.removeEventListener) mediaQuery.removeEventListener('change', handleChange);
+            else mediaQuery.removeListener(handleChange);
 
             globalThis.window.removeEventListener('resize', checkIsMobile);
 

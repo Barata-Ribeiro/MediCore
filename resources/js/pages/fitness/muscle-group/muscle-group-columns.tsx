@@ -36,9 +36,7 @@ function ActionsCell({ muscleGroup }: Readonly<{ muscleGroup: CatalogMuscleGroup
             variant: 'destructive',
         });
 
-        if (confirmed) {
-            router.delete(destroy(muscleGroup.id).url);
-        }
+        if (confirmed) router.delete(destroy(muscleGroup.id).url);
     };
 
     return (

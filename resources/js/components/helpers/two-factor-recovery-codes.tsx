@@ -23,9 +23,7 @@ export default function TwoFactorRecoveryCodes({ recoveryCodesList, fetchRecover
         if (!codesAreVisible && !recoveryCodesList.length) {
             const loaded = await fetchRecoveryCodes();
 
-            if (!loaded) {
-                return;
-            }
+            if (!loaded) return;
         }
 
         setCodesAreVisible(!codesAreVisible);

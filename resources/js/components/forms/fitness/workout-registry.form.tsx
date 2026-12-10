@@ -24,10 +24,11 @@ import { create as createMuscleGroup } from '@/routes/muscle-groups';
 import { index, show, store, update } from '@/routes/workouts';
 import type { WorkoutFormOptions, WorkoutOptionExercise, WorkoutResource } from '@/types/application/fitness/workout';
 import { lang } from '@erag/lang-sync-inertia/react';
-import { Link, useForm } from '@inertiajs/react';
+import { Form, Link } from '@inertiajs/react';
 import { ModalLink } from '@inertiaui/modal-react';
 import { ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, PencilIcon, PlusIcon, SaveIcon, Trash2Icon } from 'lucide-react';
-import { type SubmitEvent, useState } from 'react';
+import { useState } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 
 type ExerciseInput = {
     key: string;
@@ -35,7 +36,6 @@ type ExerciseInput = {
     exercise_id: number | '';
     muscle_group_id: number | '';
     code: string;
-    order: number;
     sets: number | '';
     reps: string;
     load: string;
@@ -44,20 +44,26 @@ type ExerciseInput = {
     notes: string;
 };
 
-type SectionInput = { key: string; id?: number; name: string; order: number; exercises: ExerciseInput[] };
+type SectionInput = { key: string; id?: number; name: string; exercises: ExerciseInput[] };
 
-type FormData = {
+type WorkoutFields = {
     filled_at: string;
     next_change_at: string;
     goal: string;
     method: string;
     rest_between_sets: string;
     rest_between_exercises: string;
-    is_active: boolean;
-    sections: SectionInput[];
+    is_active: '0' | '1';
 };
 
 type Props = { workout?: WorkoutResource; formOptions: WorkoutFormOptions };
+type FieldsProps = Props & {
+    sections: SectionInput[];
+    setSections: Dispatch<SetStateAction<SectionInput[]>>;
+    errors: Record<string, string | undefined>;
+    clearErrors: () => void;
+    processing: boolean;
+};
 
 function newExercise(): ExerciseInput {
     return {
@@ -65,7 +71,6 @@ function newExercise(): ExerciseInput {
         exercise_id: '',
         muscle_group_id: '',
         code: '',
-        order: 1,
         sets: 3,
         reps: '8-12',
         load: '',
@@ -76,56 +81,112 @@ function newExercise(): ExerciseInput {
 }
 
 function newSection(name: string): SectionInput {
-    return { key: crypto.randomUUID(), name, order: 1, exercises: [newExercise()] };
+    return { key: crypto.randomUUID(), name, exercises: [newExercise()] };
 }
 
 export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<Props>) {
     const { __ } = lang();
+    const [sections, setSections] = useState<SectionInput[]>(
+        () =>
+            workout?.sections.map((section) => ({
+                ...section,
+                key: `section-${section.id}`,
+                exercises: section.exercises.map((exercise) => ({
+                    ...exercise,
+                    key: `exercise-${exercise.id}`,
+                    muscle_group_id: exercise.muscle_group_id ?? '',
+                    code: exercise.code ?? '',
+                    load: String(exercise.load ?? ''),
+                    rest_seconds: String(exercise.rest_seconds ?? ''),
+                    notes: exercise.notes ?? '',
+                })),
+            })) ?? [newSection(__('workout_pages.form.default_section', { number: 1 }))],
+    );
+
+    return (
+        <Form<WorkoutFields>
+            action={workout ? update(workout.id) : store()}
+            options={{ preserveScroll: true }}
+            className="flex flex-col gap-6"
+            transform={(values) => ({
+                ...values,
+                filled_at: values.filled_at || null,
+                next_change_at: values.next_change_at || null,
+                goal: values.goal || null,
+                method: values.method || null,
+                rest_between_sets: values.rest_between_sets === '' ? null : Number(values.rest_between_sets),
+                rest_between_exercises:
+                    values.rest_between_exercises === '' ? null : Number(values.rest_between_exercises),
+                is_active: values.is_active === '1',
+                sections: sections.map((section, i) => ({
+                    id: section.id,
+                    name: section.name,
+                    order: i + 1,
+                    exercises: section.exercises.map((exercise, j) => ({
+                        id: exercise.id,
+                        exercise_id: exercise.exercise_id,
+                        muscle_group_id: exercise.muscle_group_id || null,
+                        code: exercise.code || null,
+                        order: j + 1,
+                        sets: exercise.sets,
+                        reps: exercise.reps,
+                        load: exercise.load === '' ? null : Number(exercise.load),
+                        load_unit: exercise.load_unit,
+                        rest_seconds: exercise.rest_seconds === '' ? null : Number(exercise.rest_seconds),
+                        notes: exercise.notes || null,
+                    })),
+                })),
+            })}
+        >
+            {({ errors, processing, clearErrors }) => (
+                <WorkoutRegistryFields
+                    workout={workout}
+                    formOptions={formOptions}
+                    sections={sections}
+                    setSections={setSections}
+                    errors={errors}
+                    clearErrors={clearErrors}
+                    processing={processing}
+                />
+            )}
+        </Form>
+    );
+}
+
+function WorkoutRegistryFields({
+    workout,
+    formOptions,
+    sections,
+    setSections,
+    errors,
+    clearErrors,
+    processing,
+}: Readonly<FieldsProps>) {
+    const { __ } = lang();
     const [catalog, setCatalog] = useState(formOptions.exercises);
-    const [initial] = useState<FormData>(() => ({
+    const identity = {
         filled_at: workout?.filled_at?.slice(0, 10) ?? '',
         next_change_at: workout?.next_change_at?.slice(0, 10) ?? '',
         goal: workout?.goal ?? '',
         method: workout?.method ?? '',
         rest_between_sets: String(workout?.rest_between_sets ?? ''),
         rest_between_exercises: String(workout?.rest_between_exercises ?? ''),
-        is_active: workout?.is_active ?? true,
-        sections: workout?.sections.map((section) => ({
-            ...section,
-            key: `section-${section.id}`,
-            exercises: section.exercises.map((exercise) => ({
-                ...exercise,
-                key: `exercise-${exercise.id}`,
-                muscle_group_id: exercise.muscle_group_id ?? '',
-                code: exercise.code ?? '',
-                load: String(exercise.load ?? ''),
-                rest_seconds: String(exercise.rest_seconds ?? ''),
-                notes: exercise.notes ?? '',
-            })),
-        })) ?? [newSection(__('workout_pages.form.default_section', { number: 1 }))],
-    }));
-    const { data, setData, post, put, processing, errors, transform, clearErrors } = useForm<FormData>(initial);
+    };
+    const [restBetweenSets, setRestBetweenSets] = useState(identity.rest_between_sets);
 
-    const error = (path: string) => (errors as Record<string, string>)[path];
+    const error = (path: string) => errors[path];
 
-    const replaceSections = (sections: SectionInput[]) => {
+    const replaceSections = (nextSections: SetStateAction<SectionInput[]>) => {
         clearErrors();
-        setData(
-            'sections',
-            sections.map((section, i) => ({
-                ...section,
-                order: i + 1,
-                exercises: section.exercises.map((exercise, j) => ({ ...exercise, order: j + 1 })),
-            })),
-        );
+        setSections(nextSections);
     };
 
     const updateSection = (key: string, patch: Partial<SectionInput>) =>
-        replaceSections(data.sections.map((section) => (section.key === key ? { ...section, ...patch } : section)));
+        replaceSections(sections.map((section) => (section.key === key ? { ...section, ...patch } : section)));
 
     const updateExercise = (sectionKey: string, exerciseKey: string, patch: Partial<ExerciseInput>) =>
         replaceSections(
-            data.sections.map((section) =>
+            sections.map((section) =>
                 section.key === sectionKey
                     ? {
                           ...section,
@@ -142,9 +203,7 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
         const current = result[position];
         const target = result[position + direction];
 
-        if (current === undefined || target === undefined) {
-            return result;
-        }
+        if (current === undefined || target === undefined) return result;
 
         result[position] = target;
         result[position + direction] = current;
@@ -156,15 +215,13 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
             [...current.filter((item) => item.id !== saved.id), saved].sort((a, b) => a.name.localeCompare(b.name)),
         );
 
-        replaceSections(
-            data.sections.map((section) => ({
+        replaceSections((current) =>
+            current.map((section) => ({
                 ...section,
                 exercises: section.exercises.map((exercise) => {
                     const selectedRow = section.key === sectionKey && exercise.key === exerciseKey;
 
-                    if (!selectedRow && exercise.exercise_id !== saved.id) {
-                        return exercise;
-                    }
+                    if (!selectedRow && exercise.exercise_id !== saved.id) return exercise;
 
                     return {
                         ...exercise,
@@ -178,52 +235,14 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
         );
     };
 
-    const submit = (event: SubmitEvent<HTMLFormElement>) => {
-        event.preventDefault();
-
-        transform((values) => ({
-            ...values,
-            filled_at: values.filled_at || null,
-            next_change_at: values.next_change_at || null,
-            goal: values.goal || null,
-            method: values.method || null,
-            rest_between_sets: values.rest_between_sets === '' ? null : Number(values.rest_between_sets),
-            rest_between_exercises: values.rest_between_exercises === '' ? null : Number(values.rest_between_exercises),
-            sections: values.sections.map((section, i) => ({
-                id: section.id,
-                name: section.name,
-                order: i + 1,
-                exercises: section.exercises.map((exercise, j) => ({
-                    id: exercise.id,
-                    exercise_id: exercise.exercise_id,
-                    muscle_group_id: exercise.muscle_group_id || null,
-                    code: exercise.code || null,
-                    order: j + 1,
-                    sets: exercise.sets,
-                    reps: exercise.reps,
-                    load: exercise.load === '' ? null : Number(exercise.load),
-                    load_unit: exercise.load_unit,
-                    rest_seconds: exercise.rest_seconds === '' ? null : Number(exercise.rest_seconds),
-                    notes: exercise.notes || null,
-                })),
-            })),
-        }));
-
-        if (workout) {
-            put(update(workout.id).url, { preserveScroll: true });
-        } else {
-            post(store().url, { preserveScroll: true });
-        }
-    };
-
     const addSection = () =>
         replaceSections([
-            ...data.sections,
-            newSection(__('workout_pages.form.default_section', { number: data.sections.length + 1 })),
+            ...sections,
+            newSection(__('workout_pages.form.default_section', { number: sections.length + 1 })),
         ]);
 
     return (
-        <form onSubmit={submit} className="flex flex-col gap-6">
+        <>
             <Card>
                 <CardHeader>
                     <CardTitle>{__('workout_pages.form.identity_title')}</CardTitle>
@@ -234,16 +253,14 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
                     <FieldGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                         {(['goal', 'method', 'filled_at', 'next_change_at'] as const).map((name) => (
                             <Field key={name} data-invalid={!!errors[name]}>
-                                <FieldLabel htmlFor={name}>{__('workout_pages.form.' + name)}</FieldLabel>
+                                <FieldLabel htmlFor={name}>{__(`workout_pages.form.${name}`)}</FieldLabel>
                                 <Input
                                     id={name}
                                     type={name.endsWith('_at') ? 'date' : 'text'}
-                                    value={data[name]}
-                                    onChange={(event) => setData(name, event.target.value)}
+                                    name={name}
+                                    defaultValue={identity[name]}
                                     placeholder={
-                                        name.endsWith('_at')
-                                            ? undefined
-                                            : __('workout_pages.form.' + name + '_placeholder')
+                                        name.endsWith('_at') ? undefined : __(`workout_pages.form.${name}_placeholder`)
                                     }
                                     aria-invalid={!!errors[name]}
                                 />
@@ -253,14 +270,19 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
 
                         {(['rest_between_sets', 'rest_between_exercises'] as const).map((name) => (
                             <Field key={name} data-invalid={!!errors[name]}>
-                                <FieldLabel htmlFor={name}>{__('workout_pages.form.' + name)}</FieldLabel>
+                                <FieldLabel htmlFor={name}>{__(`workout_pages.form.${name}`)}</FieldLabel>
                                 <Input
                                     id={name}
                                     type="number"
                                     min={0}
-                                    value={data[name]}
-                                    onChange={(event) => setData(name, event.target.value)}
-                                    placeholder={__('workout_pages.form.' + name + '_placeholder')}
+                                    name={name}
+                                    defaultValue={identity[name]}
+                                    onChange={
+                                        name === 'rest_between_sets'
+                                            ? (event) => setRestBetweenSets(event.target.value)
+                                            : undefined
+                                    }
+                                    placeholder={__(`workout_pages.form.${name}_placeholder`)}
                                     aria-invalid={!!errors[name]}
                                 />
                                 <InputError message={errors[name]} />
@@ -270,8 +292,10 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
                         <Field orientation="horizontal" className="sm:col-span-2">
                             <Switch
                                 id="is_active"
-                                checked={data.is_active}
-                                onCheckedChange={(checked) => setData('is_active', checked)}
+                                name="is_active"
+                                defaultChecked={workout?.is_active ?? true}
+                                value="1"
+                                uncheckedValue="0"
                             />
                             <FieldLabel htmlFor="is_active">{__('workout_pages.form.is_active')}</FieldLabel>
                         </Field>
@@ -291,9 +315,9 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
                 </Button>
             </div>
 
-            <InputError message={errors.sections} />
+            <InputError message={errors['sections']} />
 
-            {data.sections.length === 0 && (
+            {sections.length === 0 && (
                 <Empty className="border">
                     <EmptyHeader>
                         <EmptyTitle>{__('workout_pages.form.empty_sections_title')}</EmptyTitle>
@@ -305,7 +329,7 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
                 </Empty>
             )}
 
-            {data.sections.map((section, sectionIndex) => (
+            {sections.map((section, sectionIndex) => (
                 <Card key={section.key}>
                     <CardHeader>
                         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -323,7 +347,7 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
                                     variant="ghost"
                                     size="icon"
                                     disabled={sectionIndex === 0}
-                                    onClick={() => replaceSections(move(data.sections, sectionIndex, -1))}
+                                    onClick={() => replaceSections(move(sections, sectionIndex, -1))}
                                     aria-label={__('workout_pages.form.move_up')}
                                     title={__('workout_pages.form.move_up')}
                                 >
@@ -334,8 +358,8 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
                                     type="button"
                                     variant="ghost"
                                     size="icon"
-                                    disabled={sectionIndex === data.sections.length - 1}
-                                    onClick={() => replaceSections(move(data.sections, sectionIndex, 1))}
+                                    disabled={sectionIndex === sections.length - 1}
+                                    onClick={() => replaceSections(move(sections, sectionIndex, 1))}
                                     aria-label={__('workout_pages.form.move_down')}
                                     title={__('workout_pages.form.move_down')}
                                 >
@@ -345,9 +369,7 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
                                     type="button"
                                     variant="ghost"
                                     size="icon"
-                                    onClick={() =>
-                                        replaceSections(data.sections.filter((item) => item.key !== section.key))
-                                    }
+                                    onClick={() => replaceSections(sections.filter((item) => item.key !== section.key))}
                                     aria-label={__('workout_pages.form.remove_section')}
                                     title={__('workout_pages.form.remove_section')}
                                 >
@@ -554,7 +576,7 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
                                                 data-invalid={!!error(`${path}.${name}`)}
                                             >
                                                 <FieldLabel htmlFor={`${path}.${name}`}>
-                                                    {__('workout_pages.form.' + name)}
+                                                    {__(`workout_pages.form.${name}`)}
                                                     {name === 'load' && ` (${exercise.load_unit})`}
                                                 </FieldLabel>
                                                 <Input
@@ -573,9 +595,7 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
                                                         })
                                                     }
                                                     placeholder={
-                                                        name === 'rest_seconds'
-                                                            ? data.rest_between_sets || '—'
-                                                            : undefined
+                                                        name === 'rest_seconds' ? restBetweenSets || '—' : undefined
                                                     }
                                                     aria-invalid={!!error(`${path}.${name}`)}
                                                 />
@@ -636,7 +656,7 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
                                                 {(['code', 'load_unit'] as const).map((name) => (
                                                     <Field key={name} data-invalid={!!error(`${path}.${name}`)}>
                                                         <FieldLabel htmlFor={`${path}.${name}`}>
-                                                            {__('workout_pages.form.' + name)}
+                                                            {__(`workout_pages.form.${name}`)}
                                                         </FieldLabel>
                                                         <Input
                                                             id={`${path}.${name}`}
@@ -711,9 +731,9 @@ export default function WorkoutRegistryForm({ workout, formOptions }: Readonly<P
                     ) : (
                         <SaveIcon aria-hidden data-icon="inline-start" />
                     )}
-                    {__('workout_pages.form.' + (workout ? 'update_button' : 'create_button'))}
+                    {__(`workout_pages.form.${workout ? 'update_button' : 'create_button'}`)}
                 </Button>
             </div>
-        </form>
+        </>
     );
 }

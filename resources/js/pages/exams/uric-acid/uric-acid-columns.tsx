@@ -43,9 +43,7 @@ function ActionsCell({ uricAcid }: Readonly<{ uricAcid: UricAcid }>) {
             variant: 'destructive',
         });
 
-        if (confirmed) {
-            router.delete(destroy(uricAcid.id).url);
-        }
+        if (confirmed) router.delete(destroy(uricAcid.id).url);
     };
 
     const valuesToCopy = trans('uric_acid_pages.index.table.copy_values_content', {

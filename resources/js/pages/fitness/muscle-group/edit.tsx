@@ -17,11 +17,7 @@ export default function EditMuscleGroup({ muscleGroup }: Readonly<Props>) {
                 <meta name="description" content={__('muscle_group_pages.form.description')} />
             </Head>
 
-            <Modal
-                title={__('muscle_group_pages.form.title')}
-                description={__('muscle_group_pages.form.description')}
-                scroll="inside"
-            >
+            <Modal title={__('muscle_group_pages.form.title')} description={__('muscle_group_pages.form.description')}>
                 <MuscleGroupRegistryForm muscleGroup={muscleGroup} />
             </Modal>
         </>

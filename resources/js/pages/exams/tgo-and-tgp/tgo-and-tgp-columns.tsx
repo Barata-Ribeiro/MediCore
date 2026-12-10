@@ -43,9 +43,7 @@ function ActionsCell({ tgoAndTgp }: Readonly<{ tgoAndTgp: TgoAndTgp }>) {
             variant: 'destructive',
         });
 
-        if (confirmed) {
-            router.delete(destroy(tgoAndTgp.id).url);
-        }
+        if (confirmed) router.delete(destroy(tgoAndTgp.id).url);
     };
 
     const valuesToCopy = trans('tgo_and_tgp_pages.index.table.copy_values_content', {

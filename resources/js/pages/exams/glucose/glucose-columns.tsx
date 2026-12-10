@@ -49,9 +49,7 @@ function ActionsCell({ glucose }: Readonly<{ glucose: Glucose }>) {
             variant: 'destructive',
         });
 
-        if (confirmed) {
-            router.delete(GlucoseController.destroy(glucose.id).url);
-        }
+        if (confirmed) router.delete(GlucoseController.destroy(glucose.id).url);
     };
 
     const valuesToCopy = trans('glucose_pages.index.table.copy_values_content', {

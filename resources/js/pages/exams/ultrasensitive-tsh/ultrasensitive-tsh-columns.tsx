@@ -43,9 +43,7 @@ function ActionsCell({ ultrasensitiveTsh }: Readonly<{ ultrasensitiveTsh: Ultras
             variant: 'destructive',
         });
 
-        if (confirmed) {
-            router.delete(destroy(ultrasensitiveTsh.id).url);
-        }
+        if (confirmed) router.delete(destroy(ultrasensitiveTsh.id).url);
     };
 
     const valuesToCopy = trans('ultrasensitive_tsh_pages.index.table.copy_values_content', {

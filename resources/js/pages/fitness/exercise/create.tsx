@@ -17,11 +17,7 @@ export default function CreateExercise({ muscleGroups }: Readonly<Props>) {
                 <meta name="description" content={__('exercise_pages.form.description')} />
             </Head>
 
-            <Modal
-                title={__('exercise_pages.form.title')}
-                description={__('exercise_pages.form.description')}
-                scroll="inside"
-            >
+            <Modal title={__('exercise_pages.form.title')} description={__('exercise_pages.form.description')}>
                 <ExerciseRegistryForm muscleGroups={muscleGroups} />
             </Modal>
         </>

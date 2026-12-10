@@ -48,13 +48,9 @@ export default function Security(props: Readonly<Props>) {
                     resetOnError={['password', 'password_confirmation', 'current_password']}
                     resetOnSuccess
                     onError={(errors) => {
-                        if (errors['password']) {
-                            passwordInput.current?.focus();
-                        }
+                        if (errors['password']) passwordInput.current?.focus();
 
-                        if (errors['current_password']) {
-                            currentPasswordInput.current?.focus();
-                        }
+                        if (errors['current_password']) currentPasswordInput.current?.focus();
                     }}
                     disableWhileProcessing
                     className="space-y-6 inert:pointer-events-none inert:grayscale-100"

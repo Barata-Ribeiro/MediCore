@@ -43,9 +43,7 @@ function ActionsCell({ vitaminD3 }: Readonly<{ vitaminD3: VitaminD3 }>) {
             variant: 'destructive',
         });
 
-        if (confirmed) {
-            router.delete(destroy(vitaminD3.id).url);
-        }
+        if (confirmed) router.delete(destroy(vitaminD3.id).url);
     };
 
     const valuesToCopy = trans('vitamin_d3_pages.index.table.copy_values_content', {

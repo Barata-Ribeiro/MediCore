@@ -31,11 +31,8 @@ export default function NavCommandBar() {
 
     const handleRouteChange = useCallback((href: NonNullable<InertiaLinkProps['href']>) => {
         return () => {
-            if (typeof href === 'string') {
-                router.get(href, { viewTransition: true });
-            } else if (href) {
-                router.visit(href.url, { method: href.method, viewTransition: true });
-            }
+            if (typeof href === 'string') router.get(href, { viewTransition: true });
+            else if (href) router.visit(href.url, { method: href.method, viewTransition: true });
 
             setOpen(false);
         };

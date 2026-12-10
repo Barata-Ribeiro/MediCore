@@ -29,9 +29,7 @@ function ActionsCell({ workout }: Readonly<{ workout: WorkoutSummary }>) {
             variant: 'destructive',
         });
 
-        if (confirmed) {
-            router.delete(destroy(workout.id).url);
-        }
+        if (confirmed) router.delete(destroy(workout.id).url);
     };
 
     return (
@@ -85,9 +83,9 @@ export function useWorkoutColumns(): ColumnDef<WorkoutSummary>[] {
         ...(['method', 'sections_count', 'exercises_count'] as const).map<ColumnDef<WorkoutSummary>>((key) => ({
             accessorKey: key,
             header: ({ column }) => (
-                <DataTableColumnHeader column={column} title={__('workout_pages.index.table.' + key)} />
+                <DataTableColumnHeader column={column} title={__(`workout_pages.index.table.${key}`)} />
             ),
-            meta: { label: __('workout_pages.index.table.' + key), variant: key === 'method' ? 'text' : undefined },
+            meta: { label: __(`workout_pages.index.table.${key}`), variant: key === 'method' ? 'text' : undefined },
             cell: ({ row }) => row.original[key] ?? '—',
         })),
         {
@@ -105,7 +103,7 @@ export function useWorkoutColumns(): ColumnDef<WorkoutSummary>[] {
             },
             cell: ({ row }) => (
                 <Badge variant={row.original.is_active ? 'default' : 'secondary'}>
-                    {__('workout_pages.shared.' + (row.original.is_active ? 'active_status' : 'inactive_status'))}
+                    {__(`workout_pages.shared.${row.original.is_active ? 'active_status' : 'inactive_status'}`)}
                 </Badge>
             ),
         },

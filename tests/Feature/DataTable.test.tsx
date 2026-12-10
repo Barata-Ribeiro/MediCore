@@ -14,9 +14,8 @@ vi.mock('../../resources/js/components/ui/button', async (importOriginal) => {
 
     return {
         Button: (props: ComponentProps<typeof Button>) => {
-            if (props.size === 'icon' && props.variant === 'secondary') {
+            if (props.size === 'icon' && props.variant === 'secondary')
                 resetButton.onClick = props.onClick as () => void;
-            }
 
             return <Button {...props} />;
         },

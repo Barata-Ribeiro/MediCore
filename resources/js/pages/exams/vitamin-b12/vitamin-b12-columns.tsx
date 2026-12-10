@@ -43,9 +43,7 @@ function ActionsCell({ vitaminB12 }: Readonly<{ vitaminB12: VitaminB12 }>) {
             variant: 'destructive',
         });
 
-        if (confirmed) {
-            router.delete(destroy(vitaminB12.id).url);
-        }
+        if (confirmed) router.delete(destroy(vitaminB12.id).url);
     };
 
     const valuesToCopy = trans('vitamin_b12_pages.index.table.copy_values_content', {

@@ -15,9 +15,7 @@ const RealClock = forwardRef<HTMLSpanElement, Props>((props, ref) => {
 
     useInterval(
         () => {
-            if (!timeElRef.current) {
-                return;
-            }
+            if (!timeElRef.current) return;
 
             const now = new Date();
             timeElRef.current.textContent = format(now, 'dd/MM/yyyy HH:mm');

@@ -23,9 +23,7 @@ export function NavFooter({
     const { __ } = lang();
 
     useIsomorphicLayoutEffect(() => {
-        if (!isMounted) {
-            return;
-        }
+        if (!isMounted) return;
     }, [isMounted]);
 
     return (
