@@ -14,7 +14,7 @@
         "inertiajs/inertia-laravel": "^3.8",
         "inertiaui/modal": "^4.3",
         "laravel/fortify": "^1.45",
-        "laravel/framework": "^13.49",
+        "laravel/framework": "^13.50",
         "laravel/reverb": "^1.15",
         "laravel/socialite": "^5.33",
         "laravel/tinker": "^3.2",
@@ -22,7 +22,7 @@
         "spatie/laravel-permission": "^8.6"
     },
     "require-dev": {
-        "barryvdh/laravel-ide-helper": "^3.8",
+        "barryvdh/laravel-ide-helper": "^3.9",
         "fakerphp/faker": "^1.24",
         "fruitcake/laravel-debugbar": "^4.4",
         "larastan/larastan": "^3.16",
