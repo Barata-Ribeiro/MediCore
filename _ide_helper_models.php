@@ -37,6 +37,7 @@ namespace App\Models\Exams{
  * @property \Carbon\CarbonImmutable|null $updated_at
  * @property int $medical_file_id
  * @property-read \App\Models\MedicalFile $medicalFile
+ * @property-read bool|null $medical_file_exists
  * @method static \Database\Factories\Exams\CompleteBloodCountFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CompleteBloodCount newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CompleteBloodCount newQuery()
@@ -93,7 +94,9 @@ namespace App\Models\Exams{
  * @property \Carbon\CarbonImmutable|null $created_at
  * @property \Carbon\CarbonImmutable|null $updated_at
  * @property-read \App\Models\MedicalFile $medicalFile
+ * @property-read bool|null $medical_file_exists
  * @property-read \App\Models\User $user
+ * @property-read bool|null $user_exists
  * @method static \Database\Factories\Exams\ExamCsvTransferFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ExamCsvTransfer newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ExamCsvTransfer newQuery()
@@ -135,6 +138,7 @@ namespace App\Models\Exams{
  * @property \Carbon\CarbonImmutable|null $updated_at
  * @property int $medical_file_id
  * @property-read \App\Models\MedicalFile $medicalFile
+ * @property-read bool|null $medical_file_exists
  * @method static \Database\Factories\Exams\GlucoseFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Glucose newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Glucose newQuery()
@@ -166,6 +170,7 @@ namespace App\Models\Exams{
  * @property \Carbon\CarbonImmutable|null $updated_at
  * @property int $medical_file_id
  * @property-read \App\Models\MedicalFile $medicalFile
+ * @property-read bool|null $medical_file_exists
  * @method static \Database\Factories\Exams\LipidProfileFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|LipidProfile newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|LipidProfile newQuery()
@@ -196,6 +201,7 @@ namespace App\Models\Exams{
  * @property \Carbon\CarbonImmutable|null $updated_at
  * @property int $medical_file_id
  * @property-read \App\Models\MedicalFile $medicalFile
+ * @property-read bool|null $medical_file_exists
  * @method static \Database\Factories\Exams\TgoAndTgpFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TgoAndTgp newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TgoAndTgp newQuery()
@@ -225,6 +231,7 @@ namespace App\Models\Exams{
  * @property int $medical_file_id
  * @property-read float|null $albumin_globulin_ratio
  * @property-read \App\Models\MedicalFile $medicalFile
+ * @property-read bool|null $medical_file_exists
  * @method static \Database\Factories\Exams\TotalProteinsAndFractionsFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TotalProteinsAndFractions newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TotalProteinsAndFractions newQuery()
@@ -252,6 +259,7 @@ namespace App\Models\Exams{
  * @property \Carbon\CarbonImmutable|null $updated_at
  * @property int $medical_file_id
  * @property-read \App\Models\MedicalFile $medicalFile
+ * @property-read bool|null $medical_file_exists
  * @method static \Database\Factories\Exams\UltrasensitiveTshFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UltrasensitiveTsh newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UltrasensitiveTsh newQuery()
@@ -279,6 +287,7 @@ namespace App\Models\Exams{
  * @property int $medical_file_id
  * @property-read float|null $urea_creatinine_ratio
  * @property-read \App\Models\MedicalFile $medicalFile
+ * @property-read bool|null $medical_file_exists
  * @method static \Database\Factories\Exams\UreaAndCreatinineFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UreaAndCreatinine newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UreaAndCreatinine newQuery()
@@ -305,6 +314,7 @@ namespace App\Models\Exams{
  * @property \Carbon\CarbonImmutable|null $updated_at
  * @property int $medical_file_id
  * @property-read \App\Models\MedicalFile $medicalFile
+ * @property-read bool|null $medical_file_exists
  * @method static \Database\Factories\Exams\UricAcidFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UricAcid newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UricAcid newQuery()
@@ -330,6 +340,7 @@ namespace App\Models\Exams{
  * @property \Carbon\CarbonImmutable|null $updated_at
  * @property int $medical_file_id
  * @property-read \App\Models\MedicalFile $medicalFile
+ * @property-read bool|null $medical_file_exists
  * @method static \Database\Factories\Exams\VitaminB12Factory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|VitaminB12 newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|VitaminB12 newQuery()
@@ -355,6 +366,7 @@ namespace App\Models\Exams{
  * @property \Carbon\CarbonImmutable|null $updated_at
  * @property int $medical_file_id
  * @property-read \App\Models\MedicalFile $medicalFile
+ * @property-read bool|null $medical_file_exists
  * @method static \Database\Factories\Exams\VitaminD3Factory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|VitaminD3 newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|VitaminD3 newQuery()
@@ -384,6 +396,7 @@ namespace App\Models\Fitness{
  * @property-read int|null $muscle_groups_count
  * @property-read bool|null $muscle_groups_exists
  * @property-read \App\Models\User|null $user
+ * @property-read bool|null $user_exists
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Fitness\WorkoutExercise> $workoutExercises
  * @property-read int|null $workout_exercises_count
  * @property-read bool|null $workout_exercises_exists
@@ -415,6 +428,7 @@ namespace App\Models\Fitness{
  * @property-read int|null $exercises_count
  * @property-read bool|null $exercises_exists
  * @property-read \App\Models\User|null $user
+ * @property-read bool|null $user_exists
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Fitness\WorkoutExercise> $workoutExercises
  * @property-read int|null $workout_exercises_count
  * @property-read bool|null $workout_exercises_exists
@@ -450,6 +464,7 @@ namespace App\Models\Fitness{
  * @property-read int|null $sections_count
  * @property-read bool|null $sections_exists
  * @property-read \App\Models\User $user
+ * @property-read bool|null $user_exists
  * @method static \Database\Factories\Fitness\WorkoutFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Workout newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Workout newQuery()
@@ -488,8 +503,11 @@ namespace App\Models\Fitness{
  * @property \Carbon\CarbonImmutable|null $created_at
  * @property \Carbon\CarbonImmutable|null $updated_at
  * @property-read \App\Models\Fitness\Exercise $exercise
+ * @property-read bool|null $exercise_exists
  * @property-read \App\Models\Fitness\MuscleGroup|null $muscleGroup
+ * @property-read bool|null $muscle_group_exists
  * @property-read \App\Models\Fitness\WorkoutSection $section
+ * @property-read bool|null $section_exists
  * @method static \Database\Factories\Fitness\WorkoutExerciseFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|WorkoutExercise newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|WorkoutExercise newQuery()
@@ -526,6 +544,7 @@ namespace App\Models\Fitness{
  * @property-read int|null $exercises_count
  * @property-read bool|null $exercises_exists
  * @property-read \App\Models\Fitness\Workout $workout
+ * @property-read bool|null $workout_exists
  * @method static \Database\Factories\Fitness\WorkoutSectionFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|WorkoutSection newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|WorkoutSection newQuery()
@@ -583,6 +602,7 @@ namespace App\Models{
  * @property-read int|null $uric_acids_count
  * @property-read bool|null $uric_acids_exists
  * @property-read \App\Models\User $user
+ * @property-read bool|null $user_exists
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Exams\VitaminB12> $vitaminB12s
  * @property-read int|null $vitamin_b12s_count
  * @property-read bool|null $vitamin_b12s_exists
@@ -629,6 +649,7 @@ namespace App\Models{
  * @property-read int|null $age
  * @property-read string $full_name
  * @property-read \App\Models\User $user
+ * @property-read bool|null $user_exists
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Profile newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Profile newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Profile query()
@@ -674,6 +695,7 @@ namespace App\Models{
  * @property-read int|null $exercises_count
  * @property-read bool|null $exercises_exists
  * @property-read \App\Models\MedicalFile|null $medicalFile
+ * @property-read bool|null $medical_file_exists
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Fitness\MuscleGroup> $muscleGroups
  * @property-read int|null $muscle_groups_count
  * @property-read bool|null $muscle_groups_exists
@@ -687,6 +709,7 @@ namespace App\Models{
  * @property-read int|null $permissions_count
  * @property-read bool|null $permissions_exists
  * @property-read \App\Models\Profile|null $profile
+ * @property-read bool|null $profile_exists
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \Spatie\Permission\Models\Role> $roles
  * @property-read int|null $roles_count
  * @property-read bool|null $roles_exists

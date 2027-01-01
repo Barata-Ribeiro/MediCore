@@ -1,8 +1,5 @@
 packages:
     - '.'
-allowBuilds:
-    msw: true
-    'unrs-resolver': true
 publicHoistPattern:
     - '@inertiajs/core'
 supportedArchitectures:
@@ -15,8 +12,8 @@ supportedArchitectures:
         - arm64
 
 catalog:
-    vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
-    vite-plus: 1.11.1
+    vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
+    vite-plus: 1.12.0
 overrides:
     vite@*: 'catalog:'
 
@@ -24,17 +21,11 @@ minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
     - '@rolldown/plugin-babel@0.3.2'
     - '@types/lodash@4.17.28'
-    - '@laravel/echo-react@2.6.4'
     - '@laravel/vite-plugin-wayfinder@0.1.15'
     - '@rollup/rollup-linux-x64-gnu@5.2.1'
     - '@rollup/rollup-win32-x64-msvc@5.2.1'
-    - '@tanstack/react-table@9.3.7'
-    - '@tanstack/table-core@9.3.7'
     - '@vitejs/plugin-react@6.4.0'
-    - laravel-echo@2.6.4
     - laravel-vite-plugin@3.2.2
-    - lucide-react@1.96.0
-    - react-resizable-panels@4.28.0
 permissions:
     '@tanstack/react-hotkeys':
         skills: true
